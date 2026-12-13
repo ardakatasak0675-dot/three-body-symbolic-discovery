@@ -1,6 +1,6 @@
 <div align="center">
 
-<p><b>English</b> | <a href="README_TR.md">Türkçe</a></p>
+**[English](README.md)** | [Türkçe](README_TR.md)
 
 <h1>ThreeBody_Discovery</h1>
 <p><strong>Symbolic Discovery of a 4-Variable Three-Body Escape Law Validated Zero-Shot in 3D Chaos</strong></p>
@@ -20,12 +20,12 @@
 
 > **At a Glance** — Across **14,000 high-precision REBOUND IAS15 simulations** ($\le 10^{-9}$ energy gate, 20-twin chaos filter, strict zero data leakage), we discover a singularity-free, 4-variable closed-form escape-time law (**Phase 5 C12**). Trained *only* on 2D democratic systems, it **beats an 11-feature Random Forest on 2D ID test ($R^2 = 0.5311$ vs. $0.5212$)** and transfers **zero-shot to 3D bound chaos at $R^2 = +0.3843$ while Random Forest collapses to $-0.0698$**.
 
-| Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_{*}$) | Verdict |
+| Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_{\ast}$) | Verdict |
 |---|---:|---:|---:|---|
 | **2D In-Distribution Test** ($q_{1}, q_{2} \in [0.4, 1.0]$) | 82 | **$R^2 = 0.5311$** (`RMSE 1.2947`) | $R^2 = 0.5212$ (`RMSE 1.3083`) | Symbolic law wins |
-| **2D OOD Asymmetric** ($q_{1} \in [0.1, 0.4], q_{2} \in [0.05, q_{1}]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | RF wins on extreme hierarchies |
+| **2D OOD Asymmetric** ($q_{1} \in [0.1, 0.4]$, $q_{2} \in [0.05, q_{1}]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | RF wins on extreme hierarchies |
 | **3D Zero-Shot General** ($\Delta_{3} = +0.7691$ offset) | 99 | **$R^2 = +0.3572$** (`RMSE 1.2741`) | $R^2 = +0.3462$ | Symbolic law wins |
-| **3D Zero-Shot Bound Chaos** ($E_{\text{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $R^2 = -0.0698$ *(collapse)* | **Decisive symbolic victory** |
+| **3D Zero-Shot Bound Chaos** ($E_{\mathrm{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $R^2 = -0.0698$ *(collapse)* | **Decisive symbolic victory** |
 
 ---
 
@@ -39,28 +39,32 @@
 
 ## Discovered Universal Law (Phase 5 C12)
 
-In dimensionless units ($G = 1$, $M = m_{1} + m_{2} + m_{3} = 1$, $E = -1$), we scale angular momentum and moment of inertia by the astrophysical mass parameter $M_{*}$:
+In dimensionless units ($G = 1$, $M = m_{1} + m_{2} + m_{3} = 1$, $E = -1$), we scale angular momentum and moment of inertia by the astrophysical mass parameter $M_{\ast}$:
 
 $$
-M_{*} = \sqrt{\frac{m_{1} m_{2} + m_{1} m_{3} + m_{2} m_{3}}{3}}, \qquad s_{M} = 3 M_{*}, \qquad L_{\text{eff}} = \frac{L^{*}}{s_{M}^{5/2}}, \qquad I_{\text{eff}} = \frac{I_{0}}{s_{M}^{4}}
+M_{\ast} = \sqrt{\frac{m_{1} m_{2} + m_{1} m_{3} + m_{2} m_{3}}{3}}, \qquad s_{M} = 3 M_{\ast}, \qquad L_{\mathrm{eff}} = \frac{L^{\ast}}{s_{M}^{5/2}}, \qquad I_{\mathrm{eff}} = \frac{I_{0}}{s_{M}^{4}}
 $$
 
-The locked **Phase 5 C12** closed-form law predicts the 20-twin ensemble median $\ln(T_{\text{esc}})$ from just 4 physical invariants ($L_{\text{eff}}, I_{\text{eff}}, E_{\text{pair,min}}, E_{\text{rel,max}}$):
+The locked **Phase 5 C12** closed-form law predicts the 20-twin ensemble median $\ln(T_{\mathrm{esc}})$ from just 4 physical invariants ($L_{\mathrm{eff}}, I_{\mathrm{eff}}, E_{\mathrm{pair,min}}, E_{\mathrm{rel,max}}$):
 
 $$
-\widehat{\ln T_{\text{esc}}} = \mathrm{clip}\!\Big[\underbrace{\left(I_{\text{eff}}^{0.1839} - E_{\text{rel,max}}\right)\,e^{9.1423\,L_{\text{eff}}}}_{\text{Stage 1: Base Scaling Law}} \;+\; \underbrace{E_{\text{rel,max}} - 1.6887\,E_{\text{pair,min}}\left(E_{\text{rel,max}} - \tanh\!\left(3802.7\,E_{\text{rel,max}}\right)\right)}_{\text{Stage 2: Sharp Phase-Transition Residual}},\; \ln 0.1,\; \ln 500\Big] + \Delta_{d}
+\begin{aligned}
+\widehat{\ln T_{\mathrm{esc}}} = \mathrm{clip}\!\Big[
+&\underbrace{\left(I_{\mathrm{eff}}^{0.1839} - E_{\mathrm{rel,max}}\right)\,e^{9.1423\,L_{\mathrm{eff}}}}_{\text{Stage 1: Base Scaling Law}} \\
+&+\; \underbrace{E_{\mathrm{rel,max}} - 1.6887\,E_{\mathrm{pair,min}}\left(E_{\mathrm{rel,max}} - \tanh\!\left(3802.7\,E_{\mathrm{rel,max}}\right)\right)}_{\text{Stage 2: Sharp Phase-Transition Residual}},\; \ln 0.1,\; \ln 500\Big] + \Delta_{d}
+\end{aligned}
 $$
 
-- **$E_{\text{pair,min}} = \min_{j<k} E_{jk} < 0$:** Binding energy of the tightest initial binary.
-- **$E_{\text{rel,max}} = \max_{i} E_{\text{rel}, i}$:** Highest initial relative mechanical energy of a single body relative to the remaining pair's CoM.
-- **$\Delta_{d}$:** Geometric dimensional time-scale offset (**$\Delta_{2} = 0$** in 2D, **$\Delta_{3} = +0.7691$** in 3D, i.e., $e^{0.7691} \approx 2.16\times$ longer characteristic lifetime).
+- **$E_{\mathrm{pair,min}} = \min_{j<k} E_{jk} < 0$** — Binding energy of the tightest initial binary.
+- **$E_{\mathrm{rel,max}} = \max_{i} E_{\mathrm{rel}, i}$** — Highest initial relative mechanical energy of a single body relative to the remaining pair's CoM.
+- **$\Delta_{d}$** — Geometric dimensional time-scale offset (**$\Delta_{2} = 0$** in 2D, **$\Delta_{3} = +0.7691$** in 3D, i.e., $e^{0.7691} \approx 2.16\times$ longer characteristic lifetime).
 
 ---
 
 ## Physical Mechanisms
 
-1. **Angular Momentum Barrier ($e^{9.14\,L_{\text{eff}}}$) & Mass Invariance:** High $L_{\text{eff}}$ suppresses close triple encounters exponentially while remaining smooth at $L_{\text{eff}} \to 0$. Under asymmetric OOD masses, raw $L^{*}$ drops by 43% while $L_{\text{eff}}$ stays **98.4% invariant** (`0.0604 -> 0.0595`).
-2. **Sharp Phase Transition at $E_{\text{rel,max}} = 0$:** $\tanh(3802.7\,E_{\text{rel,max}}) \approx \mathrm{sgn}(E_{\text{rel,max}})$ flips the effect of $E_{\text{pair,min}}$ across the bound/unbound boundary: deeper inner binaries **prolong** bound hierarchical orbits ($E_{\text{rel,max}} < 0$) but **accelerate** ballistic escape ($E_{\text{rel,max}} \ge 0$). Zero-leakage optimization (`15_test_soft_transition.py`) confirmed this transition is genuinely sharp.
+1. **Angular Momentum Barrier ($e^{9.14\,L_{\mathrm{eff}}}$) & Mass Invariance:** High $L_{\mathrm{eff}}$ suppresses close triple encounters exponentially while remaining smooth at $L_{\mathrm{eff}} \to 0$. Under asymmetric OOD masses, raw $L^{\ast}$ drops by 43% while $L_{\mathrm{eff}}$ stays **98.4% invariant** (`0.0604 -> 0.0595`).
+2. **Sharp Phase Transition at $E_{\mathrm{rel,max}} = 0$:** $\tanh(3802.7\,E_{\mathrm{rel,max}}) \approx \mathrm{sgn}(E_{\mathrm{rel,max}})$ flips the effect of $E_{\mathrm{pair,min}}$ across the bound/unbound boundary: deeper inner binaries **prolong** bound hierarchical orbits ($E_{\mathrm{rel,max}} < 0$) but **accelerate** ballistic escape ($E_{\mathrm{rel,max}} \ge 0$). Zero-leakage optimization (`15_test_soft_transition.py`) confirmed this transition is genuinely sharp.
 
 ![Sharp Phase Transition](plots/03_faz_gecisi.png)
 
@@ -73,8 +77,8 @@ $$
 ## Limitations
 
 - **Observation Window:** Calibrated on $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$); double clipping matches the simulation censoring bounds.
-- **Extreme Asymmetric OOD Hierarchies:** In unseen asymmetric mass ratios ($q_{1} \in [0.10, 0.40], q_{2} \in [0.05, q_{1}]$), the law removes bias (`-0.0342`) with $R^2 = 0.2951$, trailing 11-feature $M_{*}$-scaled RF (`0.4165`) on high-`hier_ratio` systems with small positive $E_{\text{rel,max}}$.
-- **Ensemble Target:** Models the 20-twin ensemble median $\ln(T_{\text{esc}})$ (bootstrap SE $\approx 0.266$), not single chaotic trajectories.
+- **Extreme Asymmetric OOD Hierarchies:** In unseen asymmetric mass ratios ($q_{1} \in [0.10, 0.40]$, $q_{2} \in [0.05, q_{1}]$), the law removes bias (`-0.0342`) with $R^2 = 0.2951$, trailing the 11-feature RF scaled by $M_{\ast}$ (`0.4165`) on high-`hier_ratio` systems with small positive $E_{\mathrm{rel,max}}$.
+- **Ensemble Target:** Models the 20-twin ensemble median $\ln(T_{\mathrm{esc}})$ (bootstrap SE $\approx 0.266$), not single chaotic trajectories.
 
 ---
 
@@ -88,7 +92,7 @@ All initial conditions and 20-twin micro-perturbations ($\sigma = 10^{-6}$) are 
 - **2D Democratic (10,000 runs):** `SeedSequence([42, base_id])` (`base_id = 0..499`)
 - **2D Asymmetric OOD (2,000 runs):** `SeedSequence([1042, base_id])` (`base_id = 0..99`)
 - **3D Democratic (2,000 runs):** `SeedSequence([303, base_id])` (`base_id = 0..99`)
-- **Escape Criterion:** $R_{i} \ge 10\,r_{jk}$, $\mathbf{R}_{i} \cdot \mathbf{V}_{i} > 0$, $E_{\text{rel}, i} > 0$ simultaneously (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_{0}| \le 10^{-9}$).
+- **Escape Criterion:** $R_{i} \ge 10\,r_{jk}$, $\mathbf{R}_{i} \cdot \mathbf{V}_{i} > 0$, $E_{\mathrm{rel}, i} > 0$ simultaneously (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_{0}| \le 10^{-9}$).
 
 ### Repository Structure
 ```text

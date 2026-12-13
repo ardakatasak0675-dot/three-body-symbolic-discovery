@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "ThreeBody_Discovery: Symbolic Discovery of a 4-Variable Three-Body Escape Law Validated Zero-Shot in 3D Chaos"
+message: "If you use this software, datasets, or symbolic escape-time law in your research, please cite it using the metadata below."
+type: software
+authors:
+  - alias: "ardakatasak0675-dot"
+    email: "ardakatasak0675@gmail.com"
+repository-code: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
+url: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
+abstract: >-
+  Across 14,000 high-precision REBOUND IAS15 gravitational three-body
+  simulations (<= 1e-9 energy-conservation gate, 20-twin ensemble chaos
+  filtering, strict zero data leakage), this project discovers a
+  singularity-free, 4-variable closed-form escape-time law (Phase 5 C12)
+  via two-stage PySR symbolic regression. Trained strictly on 2D democratic
+  systems, the law outperforms an 11-feature Random Forest on 2D
+  in-distribution tests (R^2 = 0.5311 vs. 0.5212) and transfers zero-shot
+  to 3D bound chaos at R^2 = +0.3843 while Random Forest collapses to
+  R^2 = -0.0698.
+keywords:
+  - three-body problem
+  - symbolic regression
+  - PySR
+  - REBOUND
+  - IAS15
+  - celestial mechanics
+  - chaotic dynamics
+  - astrophysics
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-13"

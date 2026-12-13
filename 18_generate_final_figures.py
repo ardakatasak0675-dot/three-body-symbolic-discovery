@@ -140,14 +140,14 @@ def load_all_datasets() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.Da
 
 
 def plot_01_phase_progression() -> None:
-    """1. Faz 2 -> Faz 6 karşılaştırmalı R^2 ilerleme çubuk grafiği."""
+    """1. Phase 2 -> Phase 6 comparative R^2 progression bar chart."""
     stages = [
-        "Faz 2\n(5 Temel)",
-        "Faz 3\n(C10 Temel)",
-        "Faz 4\n(C12 Artık)",
-        "Faz 5 ID\n(M* Evrensel)",
-        "Faz 5 OOD\n(Asimetrik)",
-        "3D Bağlı Kaos\n(Zero-Shot)",
+        "Phase 2\n(5 Base)",
+        "Phase 3\n(C10 Base)",
+        "Phase 4\n(C12 Residual)",
+        "Phase 5 ID\n($M_{\\ast}$ Universal)",
+        "Phase 5 OOD\n(Asymmetric)",
+        "3D Bound Chaos\n(Zero-Shot)",
     ]
     pysr_r2 = [0.1945, 0.3990, 0.5415, 0.5311, 0.2951, 0.3843]
     rf_r2 = [0.1223, 0.5421, 0.5421, 0.5212, 0.4165, -0.0698]
@@ -156,15 +156,15 @@ def plot_01_phase_progression() -> None:
     width = 0.36
 
     fig, ax = plt.subplots(figsize=(11.5, 5.6))
-    bars_sym = ax.bar(x - width / 2, pysr_r2, width, label="Sembolik Yasa (PySR)", color="#1f77b4", edgecolor="#12456b", linewidth=0.9)
-    bars_rf = ax.bar(x + width / 2, rf_r2, width, label="RandomForest (Kara-Kutu ML)", color="#ff7f0e", edgecolor="#9e4d06", linewidth=0.9, alpha=0.88)
+    bars_sym = ax.bar(x - width / 2, pysr_r2, width, label="Symbolic Law (PySR)", color="#1f77b4", edgecolor="#12456b", linewidth=0.9)
+    bars_rf = ax.bar(x + width / 2, rf_r2, width, label="RandomForest (Black-Box ML)", color="#ff7f0e", edgecolor="#9e4d06", linewidth=0.9, alpha=0.88)
 
     ax.axhline(0.0, color="#222222", linewidth=1.0)
     ax.set_xticks(x)
     ax.set_xticklabels(stages)
-    ax.set_ylabel("Dış Örneklem / Sınav $R^2$ Skoru")
-    ax.set_title("Üç Cisim Kaçış Süresi Keşfi: Faz 2 → Faz 6 (14.000 Simülasyon) Model Kıyaslaması")
-    ax.set_ylim(-0.18, 0.68)
+    ax.set_ylabel("Out-of-Sample / Benchmark $R^2$ Score")
+    ax.set_title("Three-Body Escape-Time Discovery: Phase 2 → Phase 6 (14,000 Simulations)")
+    ax.set_ylim(-0.18, 0.70)
     ax.legend(loc="upper left")
 
     for bars in (bars_sym, bars_rf):
@@ -183,11 +183,11 @@ def plot_01_phase_progression() -> None:
                 color="#111111",
             )
 
-    # 3D bağlı kaos zafer vurgusu
+    # 3D bound chaos highlight (upper right, well separated from upper-left legend)
     ax.annotate(
-        "RF 3D bağlı kaosta çökerken\nSembolik Yasa +0.3843 koruyor",
+        "RF collapses in 3D bound chaos\nwhile Symbolic Law holds +0.3843",
         xy=(5 - width / 2, 0.435),
-        xytext=(3.75, 0.56),
+        xytext=(3.55, 0.575),
         arrowprops={"arrowstyle": "->", "color": "#b22222", "lw": 1.4},
         fontsize=9.2,
         fontweight="bold",
@@ -196,12 +196,12 @@ def plot_01_phase_progression() -> None:
     )
 
     fig.tight_layout()
-    fig.savefig(PLOTS_DIR / "01_faz_ilerleme.png", dpi=300)
+    fig.savefig(PLOTS_DIR / "01_faz_ilerleme.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_02_actual_vs_pred(df_id: pd.DataFrame, df_ood: pd.DataFrame, df_3d: pd.DataFrame) -> None:
-    """2. Faz 5 C12 yasasının 2D ID Test, 2D OOD ve 3D (+0.7691) Gerçek vs Tahmin grafiği (3 panel)."""
+    """2. Phase 5 C12 law Actual vs Predicted across 2D ID Test, 2D OOD, and 3D (+0.7691)."""
     y_id = df_id["median_ln_t_esc"].to_numpy(dtype=np.float64)
     p_id = predict_faz5_c12_clipped(df_id)
 
@@ -212,9 +212,9 @@ def plot_02_actual_vs_pred(df_id: pd.DataFrame, df_ood: pd.DataFrame, df_3d: pd.
     p_3d = predict_faz5_c12_clipped(df_3d) + OFFSET_3D
 
     panels = [
-        ("2D ID Test (Demokratik, N=82)", y_id, p_id, df_id["E_rel_max"].to_numpy() < 0),
-        ("2D OOD (Asimetrik Kütle, N=92)", y_oo, p_oo, df_ood["E_rel_max"].to_numpy() < 0),
-        (f"3D Zero-Shot (+{OFFSET_3D:.4f} Kayma, N={len(df_3d)})", y_3d, p_3d, df_3d["E_rel_max"].to_numpy() < 0),
+        (f"2D ID Test (Democratic, N={len(df_id)})", y_id, p_id, df_id["E_rel_max"].to_numpy() < 0),
+        (f"2D OOD (Asymmetric Mass, N={len(df_ood)})", y_oo, p_oo, df_ood["E_rel_max"].to_numpy() < 0),
+        (f"3D Zero-Shot (+{OFFSET_3D:.4f} Offset, N={len(df_3d)})", y_3d, p_3d, df_3d["E_rel_max"].to_numpy() < 0),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(15.0, 5.0), sharex=True, sharey=True)
@@ -222,13 +222,13 @@ def plot_02_actual_vs_pred(df_id: pd.DataFrame, df_ood: pd.DataFrame, df_3d: pd.
 
     for ax, (title, yt, yp, is_bound) in zip(axes, panels):
         rmse, r2 = compute_metrics(yt, yp)
-        ax.scatter(yt[is_bound], yp[is_bound], s=36, alpha=0.80, color="#1f77b4", edgecolors="white", linewidth=0.4, label="Bağlı ($E_{\\mathrm{rel,max}} < 0$)")
-        ax.scatter(yt[~is_bound], yp[~is_bound], s=42, alpha=0.88, color="#d62728", marker="^", edgecolors="white", linewidth=0.4, label="Serbest ($E_{\\mathrm{rel,max}} \\geq 0$)")
+        ax.scatter(yt[is_bound], yp[is_bound], s=36, alpha=0.80, color="#1f77b4", edgecolors="white", linewidth=0.4, label="Bound ($E_{\\mathrm{rel,max}} < 0$)")
+        ax.scatter(yt[~is_bound], yp[~is_bound], s=42, alpha=0.88, color="#d62728", marker="^", edgecolors="white", linewidth=0.4, label="Unbound ($E_{\\mathrm{rel,max}} \\geq 0$)")
         ax.plot(lims, lims, "k--", linewidth=1.2, alpha=0.75, label="$y = x$")
         ax.set_xlim(lims)
         ax.set_ylim(lims)
         ax.set_title(title)
-        ax.set_xlabel("Gerçek Medyan $\\ln(T_{\\mathrm{esc}})$")
+        ax.set_xlabel("Actual Median $\\ln(T_{\\mathrm{esc}})$")
         ax.text(
             0.05,
             0.94,
@@ -242,16 +242,16 @@ def plot_02_actual_vs_pred(df_id: pd.DataFrame, df_ood: pd.DataFrame, df_3d: pd.
         )
         print(f"[Plot 02] {title}: RMSE={rmse:.4f}, R^2={r2:.4f}")
 
-    axes[0].set_ylabel("Faz 5 C12 Tahmini $\\widehat{\\ln(T_{\\mathrm{esc}})}$")
+    axes[0].set_ylabel("Phase 5 C12 Prediction $\\widehat{\\ln T_{\\mathrm{esc}}}$")
     axes[0].legend(loc="lower right", fontsize=8.5)
-    fig.suptitle("Faz 5 C12 Evrensel Yasası: Gerçek vs. Tahmin Performansı", fontsize=13.5, fontweight="bold", y=1.01)
+    fig.suptitle("Phase 5 C12 Universal Law: Actual vs. Predicted Performance", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     fig.savefig(PLOTS_DIR / "02_gercek_vs_tahmin.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_03_phase_transition(df_2d: pd.DataFrame) -> None:
-    """3. E_rel_max = 0 etrafındaki keskin astrofizik faz geçişi ve bağlı/serbest rejim ayrımı."""
+    """3. Sharp astrophysical phase transition at E_rel_max = 0 (bound vs unbound regimes)."""
     E_rel = df_2d["E_rel_max"].to_numpy(dtype=np.float64)
     y = df_2d["median_ln_t_esc"].to_numpy(dtype=np.float64)
     E_pair = df_2d["E_pair_min"].to_numpy(dtype=np.float64)
@@ -274,33 +274,33 @@ def plot_03_phase_transition(df_2d: pd.DataFrame) -> None:
         linewidth=0.35,
     )
     cbar = fig.colorbar(sc, ax=ax, pad=0.02)
-    cbar.set_label("En Sıkı Çift Bağlanma Şiddeti $|E_{\\mathrm{pair,min}}|$")
+    cbar.set_label("Tightest Pair Binding Strength $|E_{\\mathrm{pair,min}}|$")
 
-    ax.axvline(0.0, color="#b22222", linestyle="--", linewidth=1.8, label="Faz Geçiş Sınırı ($E_{\\mathrm{rel,max}} = 0$)")
+    ax.axvline(0.0, color="#b22222", linestyle="--", linewidth=1.8, label="Phase Transition Boundary ($E_{\\mathrm{rel,max}} = 0$)")
 
-    # Rejim medyan çizgileri
+    # Regime median lines
     med_b = float(np.median(y[mask_bound]))
     med_f = float(np.median(y[mask_free]))
-    ax.hlines(med_b, E_rel.min(), -0.02, colors="#1f77b4", linestyles="-", linewidth=2.2, label=f"Bağlı Rejim Medyanı = {med_b:.2f} ($N={int(mask_bound.sum())}$)")
-    ax.hlines(med_f, 0.02, E_rel.max(), colors="#d62728", linestyles="-", linewidth=2.2, label=f"Serbest Rejim Medyanı = {med_f:.2f} ($N={int(mask_free.sum())}$)")
+    ax.hlines(med_b, E_rel.min(), -0.02, colors="#1f77b4", linestyles="-", linewidth=2.2, label=f"Bound Regime Median = {med_b:.2f} ($N={int(mask_bound.sum())}$)")
+    ax.hlines(med_f, 0.02, E_rel.max(), colors="#d62728", linestyles="-", linewidth=2.2, label=f"Unbound Regime Median = {med_f:.2f} ($N={int(mask_free.sum())}$)")
 
-    ax.text(-0.98, 5.75, "BAĞLI / REZONANT REJİM\n($E_{\\mathrm{rel,max}} < 0$)\n$\\tanh(3803\\,E_{\\mathrm{rel,max}}) \\approx -1$", fontsize=9.5, fontweight="bold", color="#12456b", bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#1f77b4", "alpha": 0.9})
-    ax.text(0.32, 5.75, "SERBEST / BALİSTİK REJİM\n($E_{\\mathrm{rel,max}} \\geq 0$)\n$\\tanh(3803\\,E_{\\mathrm{rel,max}}) \\approx +1$", fontsize=9.5, fontweight="bold", color="#8b0000", bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#d62728", "alpha": 0.9})
+    ax.text(-0.98, 5.75, "BOUND / RESONANT REGIME\n($E_{\\mathrm{rel,max}} < 0$)\n$\\tanh(3803\\,E_{\\mathrm{rel,max}}) \\approx -1$", fontsize=9.5, fontweight="bold", color="#12456b", bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#1f77b4", "alpha": 0.9})
+    ax.text(0.28, 5.75, "UNBOUND / BALLISTIC REGIME\n($E_{\\mathrm{rel,max}} \\geq 0$)\n$\\tanh(3803\\,E_{\\mathrm{rel,max}}) \\approx +1$", fontsize=9.5, fontweight="bold", color="#8b0000", bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#d62728", "alpha": 0.9})
 
-    ax.set_xlabel("En Gevşek Cismin Başlangıç Bağıl Enerjisi $E_{\\mathrm{rel,max}}$")
-    ax.set_ylabel("Medyan $\\ln(T_{\\mathrm{esc}})$")
-    ax.set_title("Üç Cisim Dinamiğinde $E_{\\mathrm{rel,max}} = 0$ Keskin Faz Geçişi (2D Demokratik, N=408)")
+    ax.set_xlabel("Loosest Body Initial Relative Energy $E_{\\mathrm{rel,max}}$")
+    ax.set_ylabel("Median $\\ln(T_{\\mathrm{esc}})$")
+    ax.set_title(f"Sharp Phase Transition at $E_{{\\mathrm{{rel,max}}}} = 0$ (2D Democratic, N={len(df_2d)})")
     ax.set_xlim(E_rel.min() - 0.08, E_rel.max() + 0.08)
     ax.set_ylim(-2.7, 6.7)
     ax.legend(loc="lower left", fontsize=8.8)
 
     fig.tight_layout()
-    fig.savefig(PLOTS_DIR / "03_faz_gecisi.png", dpi=300)
+    fig.savefig(PLOTS_DIR / "03_faz_gecisi.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_04_2d_vs_3d_dist(df_2d: pd.DataFrame, df_3d: pd.DataFrame) -> None:
-    """4. 2D ve 3D demokratik sistemlerin ln(t_esc) dağılımları ve +0.7691 geometrik kayma."""
+    """4. 2D vs 3D democratic ln(t_esc) distributions and +0.7691 geometric shift."""
     y_2d = df_2d["median_ln_t_esc"].to_numpy(dtype=np.float64)
     y_3d = df_3d["median_ln_t_esc"].to_numpy(dtype=np.float64)
 
@@ -312,13 +312,13 @@ def plot_04_2d_vs_3d_dist(df_2d: pd.DataFrame, df_3d: pd.DataFrame) -> None:
     bins = np.linspace(-2.5, 6.4, 28)
     fig, ax = plt.subplots(figsize=(9.5, 5.4))
 
-    ax.hist(y_2d, bins=bins, density=True, alpha=0.48, color="#1f77b4", edgecolor="#12456b", linewidth=0.8, label=f"2D Demokratik (N={len(y_2d)}, medyan={med_2d:.2f})")
-    ax.hist(y_3d, bins=bins, density=True, alpha=0.50, color="#2ca02c", edgecolor="#165c16", linewidth=0.8, label=f"3D Demokratik (N={len(y_3d)}, medyan={med_3d:.2f})")
+    ax.hist(y_2d, bins=bins, density=True, alpha=0.48, color="#1f77b4", edgecolor="#12456b", linewidth=0.8, label=f"2D Democratic (N={len(y_2d)}, median={med_2d:.2f})")
+    ax.hist(y_3d, bins=bins, density=True, alpha=0.50, color="#2ca02c", edgecolor="#165c16", linewidth=0.8, label=f"3D Democratic (N={len(y_3d)}, median={med_3d:.2f})")
 
     ax.axvline(med_2d, color="#12456b", linestyle="--", linewidth=2.0)
     ax.axvline(med_3d, color="#165c16", linestyle="--", linewidth=2.0)
 
-    # +0.7691 geometrik kayma oku
+    # +0.7691 geometric shift arrow
     y_arrow = ax.get_ylim()[1] * 0.78
     ax.annotate(
         "",
@@ -329,7 +329,7 @@ def plot_04_2d_vs_3d_dist(df_2d: pd.DataFrame, df_3d: pd.DataFrame) -> None:
     ax.text(
         0.5 * (med_2d + med_3d),
         y_arrow * 1.04,
-        f"3D Geometrik Kayma\n$\\Delta_{{\\mathrm{{3D}}}} = +{OFFSET_3D:.4f}$ (ort. artık)\nMedyan $\\Delta = +{med_3d - med_2d:.2f}$",
+        f"3D Geometric Shift\n$\\Delta_{{3}} = +{OFFSET_3D:.4f}$ (mean residual)\nMedian $\\Delta = +{med_3d - med_2d:.2f}$",
         ha="center",
         va="bottom",
         fontsize=9.2,
@@ -338,14 +338,14 @@ def plot_04_2d_vs_3d_dist(df_2d: pd.DataFrame, df_3d: pd.DataFrame) -> None:
         bbox={"boxstyle": "round,pad=0.35", "fc": "#fff5f5", "ec": "#b22222", "lw": 0.9},
     )
 
-    ax.set_xlabel("Medyan $\\ln(T_{\\mathrm{esc}})$")
-    ax.set_ylabel("Olasılık Yoğunluğu")
-    ax.set_title("2D vs. 3D Demokratik Üç Cisim Kaçış Süresi Dağılımı ve Geometrik Zaman Kayması")
+    ax.set_xlabel("Median $\\ln(T_{\\mathrm{esc}})$")
+    ax.set_ylabel("Probability Density")
+    ax.set_title("2D vs. 3D Democratic Three-Body Escape-Time Distributions & Geometric Shift")
     ax.legend(loc="upper left", fontsize=9.2)
     print(f"[Plot 04] 2D mean/med={mean_2d:.4f}/{med_2d:.4f} | 3D mean/med={mean_3d:.4f}/{med_3d:.4f}")
 
     fig.tight_layout()
-    fig.savefig(PLOTS_DIR / "04_2d_vs_3d_dagilim.png", dpi=300)
+    fig.savefig(PLOTS_DIR / "04_2d_vs_3d_dagilim.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
