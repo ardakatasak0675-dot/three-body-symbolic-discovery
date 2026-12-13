@@ -164,8 +164,8 @@ def plot_01_phase_progression() -> None:
     ax.set_xticklabels(stages)
     ax.set_ylabel("Dış Örneklem / Sınav $R^2$ Skoru")
     ax.set_title("Üç Cisim Kaçış Süresi Keşfi: Faz 2 → Faz 6 (14.000 Simülasyon) Model Kıyaslaması")
-    ax.set_ylim(-0.18, 0.66)
-    ax.legend(loc="upper right")
+    ax.set_ylim(-0.18, 0.68)
+    ax.legend(loc="upper left")
 
     for bars in (bars_sym, bars_rf):
         for bar in bars:
@@ -186,9 +186,9 @@ def plot_01_phase_progression() -> None:
     # 3D bağlı kaos zafer vurgusu
     ax.annotate(
         "RF 3D bağlı kaosta çökerken\nSembolik Yasa +0.3843 koruyor",
-        xy=(5 - width / 2, 0.3843),
-        xytext=(3.55, 0.56),
-        arrowprops={"arrowstyle": "->", "color": "#b22222", "lw": 1.3},
+        xy=(5 - width / 2, 0.435),
+        xytext=(3.75, 0.56),
+        arrowprops={"arrowstyle": "->", "color": "#b22222", "lw": 1.4},
         fontsize=9.2,
         fontweight="bold",
         color="#8b0000",

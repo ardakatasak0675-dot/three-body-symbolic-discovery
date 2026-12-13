@@ -20,11 +20,11 @@
 
 > **Tek Bakışta** — **14.000 yüksek hassasiyetli REBOUND IAS15 simülasyonu** ($\le 10^{-9}$ enerji kapısı, 20 ikizli kaos süzgeci, sıfır veri sızıntısı) ile tekilliksiz, 4 değişkenli kapalı formda bir kaçış süresi yasası (**Faz 5 C12**) keşfedildi. *Yalnızca* 2D demokratik sistemlerde eğitilen bu yasa, **2D ID testte 11 özellikli Random Forest'ı geçmekte ($R^2 = 0.5311$ vs. $0.5212$)** ve hiç yeniden eğitilmeden **3D bağlı kaosta $R^2 = +0.3843$ korurken Random Forest $-0.0698$ ile çökmektedir**.
 
-| Sınav Rejimi | $N$ (`base_id`) | Faz 5 C12 (4 değişken) | RandomForest (11 değişken, $M_*$) | Sonuç |
+| Sınav Rejimi | $N$ (`base_id`) | Faz 5 C12 (4 değişken) | RandomForest (11 değişken, $M_{*}$) | Sonuç |
 |---|---:|---:|---:|---|
-| **2D Demokratik Test (ID)** ($q_1, q_2 \in [0.4, 1.0]$) | 82 | **$R^2 = 0.5311$** (`RMSE 1.2947`) | $R^2 = 0.5212$ (`RMSE 1.3083`) | Sembolik yasa önde |
-| **2D OOD Asimetrik** ($q_1 \in [0.1, 0.4], q_2 \in [0.05, q_1]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | Aşırı hiyerarşide RF önde |
-| **3D Zero-Shot Genel** ($\Delta_3 = +0.7691$ kayma) | 99 | **$R^2 = +0.3572$** (`RMSE 1.2741`) | $R^2 = +0.3462$ | Sembolik yasa önde |
+| **2D Demokratik Test (ID)** ($q_{1}, q_{2} \in [0.4, 1.0]$) | 82 | **$R^2 = 0.5311$** (`RMSE 1.2947`) | $R^2 = 0.5212$ (`RMSE 1.3083`) | Sembolik yasa önde |
+| **2D OOD Asimetrik** ($q_{1} \in [0.1, 0.4], q_{2} \in [0.05, q_{1}]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | Aşırı hiyerarşide RF önde |
+| **3D Zero-Shot Genel** ($\Delta_{3} = +0.7691$ kayma) | 99 | **$R^2 = +0.3572$** (`RMSE 1.2741`) | $R^2 = +0.3462$ | Sembolik yasa önde |
 | **3D Zero-Shot Bağlı Kaos** ($E_{\text{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $R^2 = -0.0698$ *(çöktü)* | **Belirleyici sembolik zafer** |
 
 ---
@@ -39,28 +39,32 @@
 
 ## Keşfedilen Evrensel Yasa (Faz 5 C12)
 
-Boyutsuz birimlerde ($G = 1$, $M = m_1 + m_2 + m_3 = 1$, $E = -1$), açısal momentum ve eylemsizlik momenti astrofiziksel kütle parametresi $M_*$ ile ölçeklenir:
+Boyutsuz birimlerde ($G = 1$, $M = m_{1} + m_{2} + m_{3} = 1$, $E = -1$), açısal momentum ve eylemsizlik momenti astrofiziksel kütle parametresi $M_{*}$ ile ölçeklenir:
 
-$$M_* = \sqrt{\frac{m_1 m_2 + m_1 m_3 + m_2 m_3}{3}}, \qquad s_M = 3 M_*, \qquad L_{\text{eff}} = \frac{L^*}{s_M^{5/2}}, \qquad I_{\text{eff}} = \frac{I_0}{s_M^{4}}$$
+$$
+M_{*} = \sqrt{\frac{m_{1} m_{2} + m_{1} m_{3} + m_{2} m_{3}}{3}}, \qquad s_{M} = 3 M_{*}, \qquad L_{\text{eff}} = \frac{L^{*}}{s_{M}^{5/2}}, \qquad I_{\text{eff}} = \frac{I_{0}}{s_{M}^{4}}
+$$
 
 Kilitlenen **Faz 5 C12** kapalı formülü, 20 ikizli medyan $\ln(T_{\text{esc}})$ değerini yalnızca 4 fiziksel değişmezle ($L_{\text{eff}}, I_{\text{eff}}, E_{\text{pair,min}}, E_{\text{rel,max}}$) öngörür:
 
-$$\widehat{\ln T_{\text{esc}}} = \operatorname{clip}\!\Big[\underbrace{\left(I_{\text{eff}}^{0.1839} - E_{\text{rel,max}}\right)\,e^{9.1423\,L_{\text{eff}}}}_{\text{Aşama 1: Temel Ölçek Yasası}} \;+\; \underbrace{E_{\text{rel,max}} - 1.6887\,E_{\text{pair,min}}\left(E_{\text{rel,max}} - \tanh\!\left(3802.7\,E_{\text{rel,max}}\right)\right)}_{\text{Aşama 2: Keskin Faz Geçişi Düzeltmesi}},\; \ln 0.1,\; \ln 500\Big] + \Delta_d$$
+$$
+\widehat{\ln T_{\text{esc}}} = \mathrm{clip}\!\Big[\underbrace{\left(I_{\text{eff}}^{0.1839} - E_{\text{rel,max}}\right)\,e^{9.1423\,L_{\text{eff}}}}_{\text{Aşama 1: Temel Ölçek Yasası}} \;+\; \underbrace{E_{\text{rel,max}} - 1.6887\,E_{\text{pair,min}}\left(E_{\text{rel,max}} - \tanh\!\left(3802.7\,E_{\text{rel,max}}\right)\right)}_{\text{Aşama 2: Keskin Faz Geçişi Düzeltmesi}},\; \ln 0.1,\; \ln 500\Big] + \Delta_{d}
+$$
 
 - **$E_{\text{pair,min}} = \min_{j<k} E_{jk} < 0$:** Başlangıçtaki en sıkı ikilinin bağlanma enerjisi.
-- **$E_{\text{rel,max}} = \max_i E_{\text{rel}, i}$:** En gevşek cismin kalan çiftin kütle merkezine göre başlangıç bağıl mekanik enerjisi.
-- **$\Delta_d$:** Boyutsal geometrik zaman ölçeği kayması (**2D'de $\Delta_2 = 0$**, **3D'de $\Delta_3 = +0.7691$**, yani $e^{0.7691} \approx 2.16\times$ karakteristik ömür artışı).
+- **$E_{\text{rel,max}} = \max_{i} E_{\text{rel}, i}$:** En gevşek cismin kalan çiftin kütle merkezine göre başlangıç bağıl mekanik enerjisi.
+- **$\Delta_{d}$:** Boyutsal geometrik zaman ölçeği kayması (**2D'de $\Delta_{2} = 0$**, **3D'de $\Delta_{3} = +0.7691$**, yani $e^{0.7691} \approx 2.16\times$ karakteristik ömür artışı).
 
 ---
 
 ## Fiziksel Mekanizmalar
 
-1. **Açısal Momentum Bariyeri ($e^{9.14\,L_{\text{eff}}}$) ve Kütle Değişmezliği:** Yüksek $L_{\text{eff}}$ yakın üçlü karşılaşmaları üstel olarak bastırır ve $L_{\text{eff}} \to 0$ limitinde tekillik üretmez. Asimetrik OOD kütlelerde ham $L^*$ %43 küçülürken $L_{\text{eff}}$ **%98.4 değişmez** kalır (`0.0604 -> 0.0595`).
-2. **$E_{\text{rel,max}} = 0$ Keskin Faz Geçişi:** $\tanh(3802.7\,E_{\text{rel,max}}) \approx \operatorname{sgn}(E_{\text{rel,max}})$ terimi $E_{\text{pair,min}}$'in etkisini iki rejim arasında ters çevirir: daha derin iç ikili bağlı rejimde ($E_{\text{rel,max}} < 0$) **ömrü uzatır**, balistik rejimde ($E_{\text{rel,max}} \ge 0$) **kaçışı hızlandırır**. Sıfır sızıntılı optimizasyon (`15_test_soft_transition.py`) bu sınırın gerçekten keskin olduğunu doğrulamıştır.
+1. **Açısal Momentum Bariyeri ($e^{9.14\,L_{\text{eff}}}$) ve Kütle Değişmezliği:** Yüksek $L_{\text{eff}}$ yakın üçlü karşılaşmaları üstel olarak bastırır ve $L_{\text{eff}} \to 0$ limitinde tekillik üretmez. Asimetrik OOD kütlelerde ham $L^{*}$ %43 küçülürken $L_{\text{eff}}$ **%98.4 değişmez** kalır (`0.0604 -> 0.0595`).
+2. **$E_{\text{rel,max}} = 0$ Keskin Faz Geçişi:** $\tanh(3802.7\,E_{\text{rel,max}}) \approx \mathrm{sgn}(E_{\text{rel,max}})$ terimi $E_{\text{pair,min}}$'in etkisini iki rejim arasında ters çevirir: daha derin iç ikili bağlı rejimde ($E_{\text{rel,max}} < 0$) **ömrü uzatır**, balistik rejimde ($E_{\text{rel,max}} \ge 0$) **kaçışı hızlandırır**. Sıfır sızıntılı optimizasyon (`15_test_soft_transition.py`) bu sınırın gerçekten keskin olduğunu doğrulamıştır.
 
 ![Keskin Faz Geçişi](plots/03_faz_gecisi.png)
 
-3. **2D → 3D Geometrik Kayma:** Üçüncü uzaysal boyut yakın çarpışma kesitini azalttığından $\le 10^{-9}$ enerji kapısı geçişi **%71.21 → %97.20**'ye, medyan kaçış süresi **3.70 → 11.80** birime çıkar. 2D yasası tek bir sabit kaymayla ($\Delta_3 = +0.7691$) 3D'ye zero-shot aktarılır.
+3. **2D → 3D Geometrik Kayma:** Üçüncü uzaysal boyut yakın çarpışma kesitini azalttığından $\le 10^{-9}$ enerji kapısı geçişi **%71.21 → %97.20**'ye, medyan kaçış süresi **3.70 → 11.80** birime çıkar. 2D yasası tek bir sabit kaymayla ($\Delta_{3} = +0.7691$) 3D'ye zero-shot aktarılır.
 
 ![2D vs 3D Dağılım](plots/04_2d_vs_3d_dagilim.png)
 
@@ -69,7 +73,7 @@ $$\widehat{\ln T_{\text{esc}}} = \operatorname{clip}\!\Big[\underbrace{\left(I_{
 ## Sınırlılıklar
 
 - **Gözlem Penceresi:** Yasa $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$) aralığında kalibre edilmiştir; çift sınır kırpması simülasyonun sansürleme penceresiyle uyumludur.
-- **Aşırı Asimetrik / Hiyerarşik OOD Rejimi:** Asimetrik kütle oranlarında ($q_1 \in [0.10, 0.40], q_2 \in [0.05, q_1]$) yasa sapmayı sıfırlayıp (`-0.0342`) $R^2 = 0.2951$ verir; ancak küçük pozitif $E_{\text{rel,max}}$ ve yüksek `hier_ratio` içeren bazı sistemlerde 11 özellikli $M_*$-ölçekli RF (`0.4165`) daha başarılıdır.
+- **Aşırı Asimetrik / Hiyerarşik OOD Rejimi:** Asimetrik kütle oranlarında ($q_{1} \in [0.10, 0.40], q_{2} \in [0.05, q_{1}]$) yasa sapmayı sıfırlayıp (`-0.0342`) $R^2 = 0.2951$ verir; ancak küçük pozitif $E_{\text{rel,max}}$ ve yüksek `hier_ratio` içeren bazı sistemlerde 11 özellikli $M_{*}$-ölçekli RF (`0.4165`) daha başarılıdır.
 - **Topluluk Hedefi:** Tahminler tekil kaotik yörüngeleri değil, 20 ikizin medyan $\ln(T_{\text{esc}})$ değerini (bootstrap SE $\approx 0.266$) öngörür.
 
 ---
@@ -84,7 +88,7 @@ Tüm başlangıç koşulları ve 20 ikizli mikro-sapmalar ($\sigma = 10^{-6}$) �
 - **2D Demokratik (10.000 koşu):** `SeedSequence([42, base_id])` (`base_id = 0..499`)
 - **2D Asimetrik OOD (2.000 koşu):** `SeedSequence([1042, base_id])` (`base_id = 0..99`)
 - **3D Demokratik (2.000 koşu):** `SeedSequence([303, base_id])` (`base_id = 0..99`)
-- **Kaçış Kriteri:** $R_i \ge 10\,r_{jk}$, $\mathbf{R}_i \cdot \mathbf{V}_i > 0$, $E_{\text{rel}, i} > 0$ aynı anda (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_0| \le 10^{-9}$).
+- **Kaçış Kriteri:** $R_{i} \ge 10\,r_{jk}$, $\mathbf{R}_{i} \cdot \mathbf{V}_{i} > 0$, $E_{\text{rel}, i} > 0$ aynı anda (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_{0}| \le 10^{-9}$).
 
 ### Klasör Yapısı
 ```text

@@ -27,3 +27,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Local social media drafts (keep locally, exclude from public repo)
+PUBLISH_POSTS.md
+
