@@ -74,6 +74,21 @@ $$
 
 ---
 
+## Comparison with Classical Scaling Baselines
+
+To verify that **Phase 5 C12** goes beyond classical astrophysical lifetime scalings, `19_compare_literature.py` benchmarks it zero-leakage (all trainable baselines fitted strictly on the 2D Phase 3 train split, $N = 326$ `base_id`) against a Valtonen–Karttunen / Monaghan angular-momentum law ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln(1 + c\,L_{\mathrm{eff}}^2)$), a Virial + Crossing-Time baseline ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln I_{\mathrm{eff}} + c\,Q$), and the 11-feature $M_{\ast}$ RandomForest reference. Analytical laws are evaluated in 3D with a single constant geometric shift $\Delta_{3}$ (full raw and shifted diagnostics in [logs/faz7_literatur_kiyaslama.md](logs/faz7_literatur_kiyaslama.md)):
+
+| Model | 2D ID Test ($N=82$) RMSE / $R^2$ | 2D OOD Asym. ($N=92$) RMSE / $R^2$ | 3D General ($N=99$) RMSE / $R^2$ | 3D Bound Chaos ($N=91$) RMSE / $R^2$ |
+|---|---:|---:|---:|---:|
+| **Phase 5 C12 (4-var Symbolic Law)** | `1.2947` / **`+0.5311`** | `1.7318` / **`+0.2951`** | `1.2741` / **`+0.3572`** | `0.9647` / **`+0.3843`** |
+| **Valtonen–Karttunen / Monaghan ($L_{\mathrm{eff}}^2$)** | `1.8802` / `+0.0111` | `2.0525` / `+0.0098` | `1.5585` / `+0.0382` | `1.1752` / `+0.0862` |
+| **Virial + Crossing-Time ($\ln I_{\mathrm{eff}}, Q$)** | `1.9957` / `-0.1142` | `2.0916` / `-0.0283` | `1.6314` / `-0.0539` | `1.3258` / `-0.1628` |
+| **RandomForest (11 vars, $M_{\ast}$)** | `1.3083` / `+0.5212` | `1.5756` / **`+0.4165`** | `1.2850` / `+0.3462` | `1.2717` / `-0.0698` |
+
+![Classical Literature Baseline Comparison](plots/05_literature_comparison.png)
+
+---
+
 ## Limitations
 
 - **Observation Window:** Calibrated on $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$); double clipping matches the simulation censoring bounds.
@@ -100,14 +115,15 @@ ThreeBody_Discovery/
 ├── data/                           # Parquet datasets (< 300 KB total, included in repo)
 ├── models/                         # PySR Hall of Fame CSVs (pilot, faz2–faz5)
 ├── logs/                           # Phase-by-phase physical audit & diagnostic logs
-├── plots/                          # 300 DPI publication figures (01–04)
+├── plots/                          # 300 DPI publication figures (01–05)
 ├── 03_generate_faz2_data.py        # 2D 10k REBOUND IAS15 parallel generator
 ├── 06_enrich_faz3_features.py      # Deterministic IC reconstruction + 6 invariants
 ├── 10_generate_ood_data.py         # 2D asymmetric OOD 2k generator
 ├── 13_train_faz5_universal_pysr.py # 2-stage universal symbolic regression (2D train only)
 ├── 16_generate_3d_test_data.py     # 3D democratic 2k generator
 ├── 17_evaluate_3d.py               # 3D zero-shot evaluation (C12 vs RF)
-├── 18_generate_final_figures.py    # Regenerates all 4 figures in plots/
+├── 18_generate_final_figures.py    # Regenerates figures 01–04 in plots/
+├── 19_compare_literature.py        # Classical scaling baselines benchmark + figure 05
 └── FINAL_RAPOR.md                  # Full Turkish technical report
 ```
 
@@ -128,10 +144,11 @@ python 16_generate_3d_test_data.py
 # 4. Train Phase 5 universal symbolic law (strictly on 2D democratic train split)
 python 13_train_faz5_universal_pysr.py
 
-# 5. Evaluate OOD & 3D zero-shot and regenerate all 300 DPI figures
+# 5. Evaluate OOD & 3D zero-shot, run literature baselines, and regenerate figures
 python 11_evaluate_ood.py
 python 17_evaluate_3d.py
 python 18_generate_final_figures.py
+python 19_compare_literature.py
 ```
 
 </details>

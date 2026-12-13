@@ -74,6 +74,21 @@ $$
 
 ---
 
+## Klasik Astrofizik Ölçekleme Tabanlarıyla Kıyaslama
+
+**Faz 5 C12** yasasının klasik astrofizik ömür ölçeklemelerinin ötesine geçtiğini doğrulamak için `19_compare_literature.py` betiği tüm modelleri sıfır veri sızıntısıyla (kalibrasyon gerektiren tabanlar yalnızca 2D Faz 3 eğitim setinde, $N = 326$ `base_id` üzerinde eğitilerek) kıyaslar: Valtonen–Karttunen / Monaghan açısal momentum yasası ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln(1 + c\,L_{\mathrm{eff}}^2)$), Virial + Geçiş Süresi tabanı ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln I_{\mathrm{eff}} + c\,Q$) ve 11 özellikli $M_{\ast}$ ölçekli RandomForest referansı. Analitik yasalar 3D'de tek bir sabit geometrik kayma ($\Delta_{3}$) ile değerlendirilmiştir (ham ve kaymalı tüm ayrıntılar [logs/faz7_literatur_kiyaslama.md](logs/faz7_literatur_kiyaslama.md) dosyasındadır):
+
+| Model | 2D ID Test ($N=82$) RMSE / $R^2$ | 2D OOD Asim. ($N=92$) RMSE / $R^2$ | 3D Genel ($N=99$) RMSE / $R^2$ | 3D Bağlı Kaos ($N=91$) RMSE / $R^2$ |
+|---|---:|---:|---:|---:|
+| **Faz 5 C12 (4 değişkenli Sembolik Yasa)** | `1.2947` / **`+0.5311`** | `1.7318` / **`+0.2951`** | `1.2741` / **`+0.3572`** | `0.9647` / **`+0.3843`** |
+| **Valtonen–Karttunen / Monaghan ($L_{\mathrm{eff}}^2$)** | `1.8802` / `+0.0111` | `2.0525` / `+0.0098` | `1.5585` / `+0.0382` | `1.1752` / `+0.0862` |
+| **Virial + Geçiş Süresi ($\ln I_{\mathrm{eff}}, Q$)** | `1.9957` / `-0.1142` | `2.0916` / `-0.0283` | `1.6314` / `-0.0539` | `1.3258` / `-0.1628` |
+| **RandomForest (11 değişken, $M_{\ast}$)** | `1.3083` / `+0.5212` | `1.5756` / **`+0.4165`** | `1.2850` / `+0.3462` | `1.2717` / `-0.0698` |
+
+![Klasik Literatür Kıyaslaması](plots/05_literature_comparison.png)
+
+---
+
 ## Sınırlılıklar
 
 - **Gözlem Penceresi:** Yasa $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$) aralığında kalibre edilmiştir; çift sınır kırpması simülasyonun sansürleme penceresiyle uyumludur.
@@ -100,14 +115,15 @@ ThreeBody_Discovery/
 ├── data/                           # Parquet veri setleri (toplam < 300 KB, repoya dahil)
 ├── models/                         # PySR Hall of Fame CSV çıktıları (pilot, faz2–faz5)
 ├── logs/                           # Faz bazlı fiziksel denetim ve teşhis raporları
-├── plots/                          # 300 DPI yayın grafikleri (01–04)
+├── plots/                          # 300 DPI yayın grafikleri (01–05)
 ├── 03_generate_faz2_data.py        # 2D 10k REBOUND IAS15 paralel üretici
 ├── 06_enrich_faz3_features.py      # Deterministik IC yeniden üretimi + 6 değişmez
 ├── 10_generate_ood_data.py         # 2D asimetrik OOD 2k üretici
 ├── 13_train_faz5_universal_pysr.py # 2 aşamalı evrensel sembolik regresyon (sadece 2D)
 ├── 16_generate_3d_test_data.py     # 3D demokratik 2k üretici
 ├── 17_evaluate_3d.py               # 3D zero-shot sınavı (C12 vs RF)
-├── 18_generate_final_figures.py    # plots/ altındaki 4 grafiği üretir
+├── 18_generate_final_figures.py    # plots/ altındaki 01–04 grafiklerini üretir
+├── 19_compare_literature.py        # Klasik literatür taban kıyaslaması + grafik 05
 └── FINAL_RAPOR.md                  # Kapsamlı Türkçe final raporu
 ```
 
@@ -128,10 +144,11 @@ python 16_generate_3d_test_data.py
 # 4. Faz 5 evrensel sembolik yasayı eğit (yalnızca 2D demokratik eğitim setinde)
 python 13_train_faz5_universal_pysr.py
 
-# 5. OOD & 3D zero-shot sınavlarını çalıştır, 300 DPI grafikleri yeniden üret
+# 5. OOD & 3D zero-shot sınavlarını çalıştır, literatür tabanlarıyla kıyasla ve grafikleri üret
 python 11_evaluate_ood.py
 python 17_evaluate_3d.py
 python 18_generate_final_figures.py
+python 19_compare_literature.py
 ```
 
 </details>
