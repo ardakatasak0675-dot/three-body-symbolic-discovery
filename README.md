@@ -1,0 +1,133 @@
+<div align="center">
+
+<p><b>English</b> | <a href="README_TR.md">Türkçe</a></p>
+
+<h1>ThreeBody_Discovery</h1>
+<p><strong>Symbolic Discovery of a 4-Variable Three-Body Escape Law Validated Zero-Shot in 3D Chaos</strong></p>
+
+<p>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="https://rebound.readthedocs.io/"><img src="https://img.shields.io/badge/Integrator-REBOUND%20IAS15-0A66C2" alt="REBOUND IAS15"></a>
+  <a href="https://astroautomata.com/PySR/"><img src="https://img.shields.io/badge/Symbolic%20Regression-PySR-E86C00" alt="PySR"></a>
+  <img src="https://img.shields.io/badge/Simulations-14%2C000-2EA043" alt="14,000 Simulations">
+  <img src="https://img.shields.io/badge/3D%20Zero--Shot-Validated-8A2BE2" alt="3D Validated">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-black.svg" alt="MIT License"></a>
+</p>
+
+</div>
+
+---
+
+> **At a Glance** — Across **14,000 high-precision REBOUND IAS15 simulations** ($\le 10^{-9}$ energy gate, 20-twin chaos filter, strict zero data leakage), we discover a singularity-free, 4-variable closed-form escape-time law (**Phase 5 C12**). Trained *only* on 2D democratic systems, it **beats an 11-feature Random Forest on 2D ID test ($R^2 = 0.5311$ vs. $0.5212$)** and transfers **zero-shot to 3D bound chaos at $R^2 = +0.3843$ while Random Forest collapses to $-0.0698$**.
+
+| Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_*$) | Verdict |
+|---|---:|---:|---:|---|
+| **2D In-Distribution Test** ($q_1, q_2 \in [0.4, 1.0]$) | 82 | **$R^2 = 0.5311$** (`RMSE 1.2947`) | $R^2 = 0.5212$ (`RMSE 1.3083`) | Symbolic law wins |
+| **2D OOD Asymmetric** ($q_1 \in [0.1, 0.4], q_2 \in [0.05, q_1]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | RF wins on extreme hierarchies |
+| **3D Zero-Shot General** ($\Delta_3 = +0.7691$ offset) | 99 | **$R^2 = +0.3572$** (`RMSE 1.2741`) | $R^2 = +0.3462$ | Symbolic law wins |
+| **3D Zero-Shot Bound Chaos** ($E_{\text{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $R^2 = -0.0698$ *(collapse)* | **Decisive symbolic victory** |
+
+---
+
+### Performance Overview
+
+![Phase Progression](plots/01_faz_ilerleme.png)
+
+![Actual vs Predicted](plots/02_gercek_vs_tahmin.png)
+
+---
+
+## Discovered Universal Law (Phase 5 C12)
+
+In dimensionless units ($G = 1$, $M = m_1 + m_2 + m_3 = 1$, $E = -1$), we scale angular momentum and moment of inertia by the astrophysical mass parameter $M_*$:
+
+$$M_* = \sqrt{\frac{m_1 m_2 + m_1 m_3 + m_2 m_3}{3}}, \qquad s_M = 3 M_*, \qquad L_{\text{eff}} = \frac{L^*}{s_M^{5/2}}, \qquad I_{\text{eff}} = \frac{I_0}{s_M^{4}}$$
+
+The locked **Phase 5 C12** closed-form law predicts the 20-twin ensemble median $\ln(T_{\text{esc}})$ from just 4 physical invariants ($L_{\text{eff}}, I_{\text{eff}}, E_{\text{pair,min}}, E_{\text{rel,max}}$):
+
+$$\widehat{\ln T_{\text{esc}}} = \operatorname{clip}\!\Big[\underbrace{\left(I_{\text{eff}}^{0.1839} - E_{\text{rel,max}}\right)\,e^{9.1423\,L_{\text{eff}}}}_{\text{Stage 1: Base Scaling Law}} \;+\; \underbrace{E_{\text{rel,max}} - 1.6887\,E_{\text{pair,min}}\left(E_{\text{rel,max}} - \tanh\!\left(3802.7\,E_{\text{rel,max}}\right)\right)}_{\text{Stage 2: Sharp Phase-Transition Residual}},\; \ln 0.1,\; \ln 500\Big] + \Delta_d$$
+
+- **$E_{\text{pair,min}} = \min_{j<k} E_{jk} < 0$:** Binding energy of the tightest initial binary.
+- **$E_{\text{rel,max}} = \max_i E_{\text{rel}, i}$:** Highest initial relative mechanical energy of a single body relative to the remaining pair's CoM.
+- **$\Delta_d$:** Geometric dimensional time-scale offset (**$\Delta_2 = 0$** in 2D, **$\Delta_3 = +0.7691$** in 3D, i.e., $e^{0.7691} \approx 2.16\times$ longer characteristic lifetime).
+
+---
+
+## Physical Mechanisms
+
+1. **Angular Momentum Barrier ($e^{9.14\,L_{\text{eff}}}$) & Mass Invariance:** High $L_{\text{eff}}$ suppresses close triple encounters exponentially while remaining smooth at $L_{\text{eff}} \to 0$. Under asymmetric OOD masses, raw $L^*$ drops by 43% while $L_{\text{eff}}$ stays **98.4% invariant** (`0.0604 -> 0.0595`).
+2. **Sharp Phase Transition at $E_{\text{rel,max}} = 0$:** $\tanh(3802.7\,E_{\text{rel,max}}) \approx \operatorname{sgn}(E_{\text{rel,max}})$ flips the effect of $E_{\text{pair,min}}$ across the bound/unbound boundary: deeper inner binaries **prolong** bound hierarchical orbits ($E_{\text{rel,max}} < 0$) but **accelerate** ballistic escape ($E_{\text{rel,max}} \ge 0$). Zero-leakage optimization (`15_test_soft_transition.py`) confirmed this transition is genuinely sharp.
+
+![Sharp Phase Transition](plots/03_faz_gecisi.png)
+
+3. **2D → 3D Geometric Shift:** Adding the 3rd spatial dimension reduces close-encounter cross sections, raising the $\le 10^{-9}$ energy-gate pass rate from **71.21% → 97.20%** and median escape time from **3.70 → 11.80** units. The 2D functional law transfers zero-shot to 3D with only the single offset $\Delta_3 = +0.7691$.
+
+![2D vs 3D Distribution](plots/04_2d_vs_3d_dagilim.png)
+
+---
+
+## Limitations
+
+- **Observation Window:** Calibrated on $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$); double clipping matches the simulation censoring bounds.
+- **Extreme Asymmetric OOD Hierarchies:** In unseen asymmetric mass ratios ($q_1 \in [0.10, 0.40], q_2 \in [0.05, q_1]$), the law removes bias (`-0.0342`) with $R^2 = 0.2951$, trailing 11-feature $M_*$-scaled RF (`0.4165`) on high-`hier_ratio` systems with small positive $E_{\text{rel,max}}$.
+- **Ensemble Target:** Models the 20-twin ensemble median $\ln(T_{\text{esc}})$ (bootstrap SE $\approx 0.266$), not single chaotic trajectories.
+
+---
+
+## Reproducibility & Repository Structure
+
+<details>
+<summary><strong>Click to expand: Deterministic Seeds, Folder Structure & Quickstart Commands</strong></summary>
+
+### Deterministic `SeedSequence` Protocol
+All initial conditions and 20-twin micro-perturbations ($\sigma = 10^{-6}$) are strictly deterministic across CPU core counts and checkpoints:
+- **2D Democratic (10,000 runs):** `SeedSequence([42, base_id])` (`base_id = 0..499`)
+- **2D Asymmetric OOD (2,000 runs):** `SeedSequence([1042, base_id])` (`base_id = 0..99`)
+- **3D Democratic (2,000 runs):** `SeedSequence([303, base_id])` (`base_id = 0..99`)
+- **Escape Criterion:** $R_i \ge 10\,r_{jk}$, $\mathbf{R}_i \cdot \mathbf{V}_i > 0$, $E_{\text{rel}, i} > 0$ simultaneously (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_0| \le 10^{-9}$).
+
+### Repository Structure
+```text
+ThreeBody_Discovery/
+├── data/                           # Parquet datasets (< 300 KB total, included in repo)
+├── models/                         # PySR Hall of Fame CSVs (pilot, faz2–faz5)
+├── logs/                           # Phase-by-phase physical audit & diagnostic logs
+├── plots/                          # 300 DPI publication figures (01–04)
+├── 03_generate_faz2_data.py        # 2D 10k REBOUND IAS15 parallel generator
+├── 06_enrich_faz3_features.py      # Deterministic IC reconstruction + 6 invariants
+├── 10_generate_ood_data.py         # 2D asymmetric OOD 2k generator
+├── 13_train_faz5_universal_pysr.py # 2-stage universal symbolic regression (2D train only)
+├── 16_generate_3d_test_data.py     # 3D democratic 2k generator
+├── 17_evaluate_3d.py               # 3D zero-shot evaluation (C12 vs RF)
+├── 18_generate_final_figures.py    # Regenerates all 4 figures in plots/
+└── FINAL_RAPOR.md                  # Full Turkish technical report
+```
+
+### Quickstart
+```bash
+pip install -r requirements.txt
+
+# 1. Generate 2D main dataset (10,000 runs, parallel + checkpointed)
+python 03_generate_faz2_data.py
+
+# 2. Enrich phase-space invariants (zero re-simulation via SeedSequence)
+python 06_enrich_faz3_features.py
+
+# 3. Generate OOD asymmetric (2,000 runs) & 3D democratic (2,000 runs) test sets
+python 10_generate_ood_data.py
+python 16_generate_3d_test_data.py
+
+# 4. Train Phase 5 universal symbolic law (strictly on 2D democratic train split)
+python 13_train_faz5_universal_pysr.py
+
+# 5. Evaluate OOD & 3D zero-shot and regenerate all 300 DPI figures
+python 11_evaluate_ood.py
+python 17_evaluate_3d.py
+python 18_generate_final_figures.py
+```
+
+</details>
+
+---
+
+Detailed phase-by-phase logs live in `logs/`, and the full Turkish technical report is in [FINAL_RAPOR.md](FINAL_RAPOR.md). Released under the [MIT License](LICENSE).
