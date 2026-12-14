@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "ThreeBody Discovery v2.0: Closed-Form Symbolic Laws for Chaotic Three-Body and Relativistic Triple Black Hole Dynamics"
+title: "ThreeBody Discovery v2.1: Symbolic Regression of Empirical Escape and Merger Boundaries in Chaotic Three-Body and Post-Newtonian Triple Black Hole Simulations"
 message: "If you use this software, datasets, or symbolic laws in your research, please cite it using the metadata below."
 type: software
 authors:
@@ -8,29 +8,29 @@ authors:
 repository-code: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
 url: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
 abstract: >-
-  ThreeBody Discovery combines high-precision REBOUND/REBOUNDx N-body
-  simulations with PySR symbolic regression under strict zero-leakage
-  validation. In v1.1 (14,000 Newtonian runs), it discovered a singularity-free
-  4-variable escape-time law (Phase 5 C12) validated zero-shot in 3D bound
-  chaos (R^2 = +0.3843 vs. Random Forest collapse at -0.0698). In v2.0
-  (1,360 3D General Relativistic 1PN + 2.5PN triple black hole runs with
-  sub-step ISCO halting), it discovers single-constant closed-form merger
-  boundary laws f_6 = ln(L_eff) + 325.67*beta (ID AUC = 0.7542, OOD AUC =
-  0.7643, Strong-Field AUC = 0.8482) and f_8 = ln(L_eff) + 261.85*beta + q2
-  (ID AUC = 0.7526, OOD AUC = 0.7704) that outperform 6- and 24-feature ML
-  baselines while revealing a competitive-risk angular-momentum survival
-  barrier.
+  ThreeBody Discovery combines REBOUND/REBOUNDx N-body simulations with PySR
+  symbolic regression under strict zero-leakage validation and B=5000
+  cluster-bootstrap statistical auditing. In Pillar I (v1.1, 14,000 Newtonian
+  runs), it fits a 4-variable escape-time law (Phase 5 C12) validated
+  zero-shot in 3D bound chaos (paired Delta-R^2 = +0.4541, p = 0.0004 vs.
+  Random Forest). In Pillar II (v2.0–v2.1, 1,860 3D 1PN+2.5PN triple black
+  hole runs including 500 micro-perturbation twins at c=140), it recovers a
+  parsimonious two-variable empirical logistic merger boundary
+  ln(L_eff) + 325.67*beta showing no statistically significant AUC difference
+  vs. 6- and 24-feature logistic baselines, and quantifies the intrinsic
+  fixed-c chaos ceiling (unbiased Split-Half Bayes AUC = 0.7925, 63.3%
+  mixed-outcome systems).
 keywords:
   - three-body problem
   - triple black holes
-  - general relativity
   - post-Newtonian dynamics
   - gravitational waves
+  - chaos predictability ceiling
   - symbolic regression
   - PySR
   - REBOUND
   - REBOUNDx
   - astrophysics
 license: MIT
-version: "2.0.0"
-date-released: "2026-12-14"
+version: "2.1.0"
+date-released: "2026-12-15"
