@@ -29,7 +29,7 @@ Using a numerically stable logistic loss (`log1p(exp(-target * clamp(f(x), -20, 
 ### 1. Parsimonious Universal Law (`C = 6` — 2 Variables, 1 Constant)
 
 $$
-f_6(\beta, L_{\mathrm{eff}}) = \ln(L_{\mathrm{eff}}) + 325.67\,\beta \qquad \Longleftrightarrow \qquad P_6(\mathrm{merger}) = \frac{L_{\mathrm{eff}}\,e^{325.67\,\beta}}{1 + L_{\mathrm{eff}}\,e^{325.67\,\beta}}
+f_6(\beta, L_{\mathrm{eff}}) = \ln(L_{\mathrm{eff}}) + 325.67 \beta \qquad \Longleftrightarrow \qquad P_6(\mathrm{merger}) = \frac{L_{\mathrm{eff}} e^{325.67 \beta}}{1 + L_{\mathrm{eff}} e^{325.67 \beta}}
 $$
 
 Setting $f_6 = 0$ ($P = 0.50$) yields a closed-form **critical speed of light** for any democratic triple black hole system ($L_{\mathrm{eff}} < 1$, natural units $G = M = 1, E_0 = -1$):
@@ -43,7 +43,7 @@ $$
 ### 2. OOD Champion Law (`C = 8` — 3 Variables, 1 Constant)
 
 $$
-f_8(\beta, L_{\mathrm{eff}}, q_2) = \ln(L_{\mathrm{eff}}) + 261.85\,\beta + q_2 \qquad \left(261.85 \equiv \frac{1}{0.003818925}\right)
+f_8(\beta, L_{\mathrm{eff}}, q_2) = \ln(L_{\mathrm{eff}}) + 261.85 \beta + q_2 \qquad \left(261.85 \equiv \frac{1}{0.003818925}\right)
 $$
 
 $$
@@ -57,16 +57,16 @@ $$
 ### Visual Evidence
 
 ![Three-Black-Hole Relativistic Phase Diagram](v2_gr/figures/fig1_bh_phase_diagram.png)
-*Figure 1 — Analytic `C=6` merger phase boundary ($f_6 = 0$, solid black) and iso-probability contours ($P = 0.25, 0.75$) cleanly separating 1,165 Gate-OK relativistic triple black hole mergers (red) and escapes (blue) in the $(\beta = 1/c,\; L_{\mathrm{eff}})$ plane.*
+<em>Figure 1 — Analytic <code>C=6</code> merger phase boundary (f<sub>6</sub> = 0, solid black) and iso-probability contours (P = 0.25, 0.75) cleanly separating 1,165 Gate-OK relativistic triple black hole mergers (red) and escapes (blue) in the (β = 1/c, L<sub>eff</sub>) plane.</em>
 
 ![OOD ROC Curves and Global Merger Transition](v2_gr/figures/fig2_v2_ood_roc_and_transition.png)
-*Figure 2 — Left: Independent OOD ROC curves (`sweep_gr_200`, $N = 193$) showing 2- and 3-variable PySR laws outperforming all ML baselines. Right: Observed vs. predicted merger fraction across $c = \infty \to 15$, tracking the global relativistic transition from Newtonian escape to strong-field merger.*
+<em>Figure 2 — Left: Independent OOD ROC curves (<code>sweep_gr_200</code>, N = 193) showing 2- and 3-variable PySR laws outperforming all ML baselines. Right: Observed vs. predicted merger fraction across c = ∞ → 15, tracking the global relativistic transition from Newtonian escape to strong-field merger.</em>
 
 ---
 
 ## Physical Interpretation & Honest Limit Analysis
 
-1. **Competitive Risk / Survival Barrier ($+\ln L_{\mathrm{eff}}$):** At first glance counterintuitive, higher mass-invariant angular momentum $L_{\mathrm{eff}}$ *increases* merger probability. This directly bridges v1.1 and v2.0: in Newtonian gravity (v1.1), high $L_{\mathrm{eff}}$ exponentially delays chaotic ejection ($\ln T_{\mathrm{esc}} \propto e^{9.14\,L_{\mathrm{eff}}}$). Under General Relativity, that same **survival barrier** traps the three black holes in a long-lived resonant dance where repeated close pericenter passages accumulate 2.5PN gravitational-wave radiation until ISCO merger—whereas low-$L_{\mathrm{eff}}$ triples promptly slingshot-eject a member before GW dissipation can act.
+1. **Competitive Risk / Survival Barrier ($+\ln L_{\mathrm{eff}}$):** At first glance counterintuitive, higher mass-invariant angular momentum $L_{\mathrm{eff}}$ *increases* merger probability. This directly bridges v1.1 and v2.0: in Newtonian gravity (v1.1), high $L_{\mathrm{eff}}$ exponentially delays chaotic ejection ($\ln T_{\mathrm{esc}} \propto e^{9.14 L_{\mathrm{eff}}}$). Under General Relativity, that same **survival barrier** traps the three black holes in a long-lived resonant dance where repeated close pericenter passages accumulate 2.5PN gravitational-wave radiation until ISCO merger—whereas low $L_{\mathrm{eff}}$ triples promptly slingshot-eject a member before GW dissipation can act.
 2. **Mass Equality & Democratic Resonance ($+q_2$):** In the `C=8` law, increasing $q_2 = m_3 / m_1 \in [0.4, 1.0]$ suppresses light-body slingshot escape and amplifies quadrupole 2.5PN GW luminosity ($\propto (m_i m_j)^2$), shifting the boundary toward mergers.
 3. **High Calibration Accuracy Across $c$:** Without any post-hoc Platt scaling, the raw symbolic probabilities track empirical merger rates tightly across independent datasets:
    - `c = 500` (OOD Sweep): Observed **`10.3%`** vs. `C=6` **`10.4%`**
@@ -101,9 +101,7 @@ Full numerical tables and audit logs are archived in [v2_gr/logs/v2_discovery_re
 Across **14,000 REBOUND IAS15 Newtonian simulations** ($\le 10^{-9}$ energy gate, 20-twin chaos filter), two-stage PySR discovered the mass-invariant, singularity-free **Phase 5 C12** escape-time law from 4 invariants ($L_{\mathrm{eff}}, I_{\mathrm{eff}}, E_{\mathrm{pair,min}}, E_{\mathrm{rel,max}}$):
 
 $$
-\widehat{\ln T_{\mathrm{esc}}} = \mathrm{clip}\!\Big[
-\left(I_{\mathrm{eff}}^{0.1839} - E_{\mathrm{rel,max}}\right)\,e^{9.1423\,L_{\mathrm{eff}}}
-+ E_{\mathrm{rel,max}} - 1.6887\,E_{\mathrm{pair,min}}\!\left(E_{\mathrm{rel,max}} - \tanh(3802.7\,E_{\mathrm{rel,max}})\right),\; \ln 0.1,\; \ln 500\Big] + \Delta_d
+\widehat{\ln T_{\mathrm{esc}}} = \mathrm{clip}\Big[\left(I_{\mathrm{eff}}^{0.1839} - E_{\mathrm{rel,max}}\right) e^{9.1423 L_{\mathrm{eff}}} + E_{\mathrm{rel,max}} - 1.6887 E_{\mathrm{pair,min}} \left(E_{\mathrm{rel,max}} - \tanh(3802.7 E_{\mathrm{rel,max}})\right), \quad \ln 0.1, \quad \ln 500\Big] + \Delta_d
 $$
 
 | v1.1 Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_{\ast}$) | Valtonen–Karttunen ($L_{\mathrm{eff}}^2$) |
