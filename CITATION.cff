@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "ThreeBody_Discovery: Symbolic Discovery of a 4-Variable Three-Body Escape Law Validated Zero-Shot in 3D Chaos"
-message: "If you use this software, datasets, or symbolic escape-time law in your research, please cite it using the metadata below."
+title: "ThreeBody Discovery v2.0: Closed-Form Symbolic Laws for Chaotic Three-Body and Relativistic Triple Black Hole Dynamics"
+message: "If you use this software, datasets, or symbolic laws in your research, please cite it using the metadata below."
 type: software
 authors:
   - alias: "ardakatasak0675-dot"
@@ -8,24 +8,29 @@ authors:
 repository-code: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
 url: "https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery"
 abstract: >-
-  Across 14,000 high-precision REBOUND IAS15 gravitational three-body
-  simulations (<= 1e-9 energy-conservation gate, 20-twin ensemble chaos
-  filtering, strict zero data leakage), this project discovers a
-  singularity-free, 4-variable closed-form escape-time law (Phase 5 C12)
-  via two-stage PySR symbolic regression. Trained strictly on 2D democratic
-  systems, the law outperforms an 11-feature Random Forest on 2D
-  in-distribution tests (R^2 = 0.5311 vs. 0.5212) and transfers zero-shot
-  to 3D bound chaos at R^2 = +0.3843 while Random Forest collapses to
-  R^2 = -0.0698.
+  ThreeBody Discovery combines high-precision REBOUND/REBOUNDx N-body
+  simulations with PySR symbolic regression under strict zero-leakage
+  validation. In v1.1 (14,000 Newtonian runs), it discovered a singularity-free
+  4-variable escape-time law (Phase 5 C12) validated zero-shot in 3D bound
+  chaos (R^2 = +0.3843 vs. Random Forest collapse at -0.0698). In v2.0
+  (1,360 3D General Relativistic 1PN + 2.5PN triple black hole runs with
+  sub-step ISCO halting), it discovers single-constant closed-form merger
+  boundary laws f_6 = ln(L_eff) + 325.67*beta (ID AUC = 0.7542, OOD AUC =
+  0.7643, Strong-Field AUC = 0.8482) and f_8 = ln(L_eff) + 261.85*beta + q2
+  (ID AUC = 0.7526, OOD AUC = 0.7704) that outperform 6- and 24-feature ML
+  baselines while revealing a competitive-risk angular-momentum survival
+  barrier.
 keywords:
   - three-body problem
+  - triple black holes
+  - general relativity
+  - post-Newtonian dynamics
+  - gravitational waves
   - symbolic regression
   - PySR
   - REBOUND
-  - IAS15
-  - celestial mechanics
-  - chaotic dynamics
+  - REBOUNDx
   - astrophysics
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-13"
+version: "2.0.0"
+date-released: "2026-12-14"

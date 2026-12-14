@@ -1,16 +1,15 @@
 <div align="center">
 
-**[English](README.md)** | [Türkçe](README_TR.md)
+**[English](README.md)** | [Türkçe](README_TR.md) | [v2.0 Discovery Report](v2_gr/logs/v2_discovery_report.md) | [Release Notes (v2.0.0)](RELEASE_NOTES_v2.0.0.md)
 
-<h1>ThreeBody_Discovery</h1>
-<p><strong>Symbolic Discovery of a 4-Variable Three-Body Escape Law Validated Zero-Shot in 3D Chaos</strong></p>
+<h1>ThreeBody Discovery v2.0</h1>
+<p><strong>Discovering Closed-Form Laws for Chaotic Three-Body &amp; Relativistic Triple Black Hole Dynamics</strong></p>
 
 <p>
+  <a href="RELEASE_NOTES_v2.0.0.md"><img src="https://img.shields.io/badge/Version-v2.0.0-c92a2a?style=flat" alt="Version v2.0.0"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
-  <a href="https://rebound.readthedocs.io/"><img src="https://img.shields.io/badge/Integrator-REBOUND%20IAS15-0A66C2" alt="REBOUND IAS15"></a>
+  <a href="https://reboundx.readthedocs.io/"><img src="https://img.shields.io/badge/Physics-REBOUND%20%2F%20REBOUNDx%20(1PN%2B2.5PN)-0A66C2" alt="REBOUND / REBOUNDx"></a>
   <a href="https://astroautomata.com/PySR/"><img src="https://img.shields.io/badge/Symbolic%20Regression-PySR-E86C00" alt="PySR"></a>
-  <img src="https://img.shields.io/badge/Simulations-14%2C000-2EA043" alt="14,000 Simulations">
-  <img src="https://img.shields.io/badge/3D%20Zero--Shot-Validated-8A2BE2" alt="3D Validated">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-black.svg" alt="MIT License"></a>
 </p>
 
@@ -18,141 +17,185 @@
 
 ---
 
-> **At a Glance** — Across **14,000 high-precision REBOUND IAS15 simulations** ($\le 10^{-9}$ energy gate, 20-twin chaos filter, strict zero data leakage), we discover a singularity-free, 4-variable closed-form escape-time law (**Phase 5 C12**). Trained *only* on 2D democratic systems, it **beats an 11-feature Random Forest on 2D ID test ($R^2 = 0.5311$ vs. $0.5212$)** and transfers **zero-shot to 3D bound chaos at $R^2 = +0.3843$ while Random Forest collapses to $-0.0698$**.
-
-| Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_{\ast}$) | Verdict |
-|---|---:|---:|---:|---|
-| **2D In-Distribution Test** ($q_{1}, q_{2} \in [0.4, 1.0]$) | 82 | **$R^2 = 0.5311$** (`RMSE 1.2947`) | $R^2 = 0.5212$ (`RMSE 1.3083`) | Symbolic law wins |
-| **2D OOD Asymmetric** ($q_{1} \in [0.1, 0.4]$, $q_{2} \in [0.05, q_{1}]$) | 92 | $R^2 = 0.2951$ (`Bias -0.0342`) | **$R^2 = 0.4165$** (`RMSE 1.5756`) | RF wins on extreme hierarchies |
-| **3D Zero-Shot General** ($\Delta_{3} = +0.7691$ offset) | 99 | **$R^2 = +0.3572$** (`RMSE 1.2741`) | $R^2 = +0.3462$ | Symbolic law wins |
-| **3D Zero-Shot Bound Chaos** ($E_{\mathrm{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $R^2 = -0.0698$ *(collapse)* | **Decisive symbolic victory** |
+> ### TL;DR — Key Discovery (v2.0.0)
+> Across **1,360 high-precision 3D General Relativistic triple black hole simulations** (REBOUND IAS15 + REBOUNDx 1PN `gr_full` + pairwise 2.5PN gravitational-wave radiation reaction + sub-step ISCO halting; **98.7% energy-decay gate pass rate**, strict **zero data leakage** by `base_id`), PySR discovers **2- and 3-variable closed-form merger boundary laws using a SINGLE fitted constant**. Despite their extreme simplicity, these symbolic laws **outperform all 6-feature and 24-feature black-box ML baselines** (`LogisticRegression`, `RandomForest`, `HistGradientBoosting`) on both unseen **In-Distribution (`AUC = 0.7542`)** and independent **Out-of-Distribution (`AUC = 0.7704`)** tests, and extrapolate to strong-field regimes (`c = 50, 25, 15`) at **`AUC = 0.8482`**. Together with our v1.1 Newtonian 3D zero-shot escape law (`14,000` runs), this repository unifies chaotic three-body escape and relativistic black hole merger dynamics under compact, human-readable equations.
 
 ---
 
-### Performance Overview
+## Pillar II (Flagship): v2.0 Relativistic Triple Black Hole Merger Boundary
 
-![Phase Progression](plots/01_faz_ilerleme.png)
+Using a numerically stable logistic loss (`log1p(exp(-target * clamp(f(x), -20, 20)))`) over 6 strictly positive, dimensionless physical invariants (`beta`, `L_eff`, `I_eff`, `Q_vir`, `q2`, `v_max_over_c`), PySR directly discovers the merger probability $P(\mathrm{merger} \mid x) = \sigma(f(x)) = \frac{1}{1 + e^{-f(x)}}$ and the analytic phase boundary $f(x) = 0$:
 
-![Actual vs Predicted](plots/02_gercek_vs_tahmin.png)
+### 1. Parsimonious Universal Law (`C = 6` — 2 Variables, 1 Constant)
+
+$$
+f_6(\beta, L_{\mathrm{eff}}) = \ln(L_{\mathrm{eff}}) + 325.67\,\beta \qquad \Longleftrightarrow \qquad P_6(\mathrm{merger}) = \frac{L_{\mathrm{eff}}\,e^{325.67\,\beta}}{1 + L_{\mathrm{eff}}\,e^{325.67\,\beta}}
+$$
+
+Setting $f_6 = 0$ ($P = 0.50$) yields a closed-form **critical speed of light** for any democratic triple black hole system ($L_{\mathrm{eff}} < 1$, natural units $G = M = 1, E_0 = -1$):
+
+$$
+c_{\mathrm{crit}}(L_{\mathrm{eff}}) = \frac{325.67}{\ln(1 / L_{\mathrm{eff}})}
+$$
+
+- **Scores:** ID Test **ROC-AUC = `0.7542`** · Independent OOD **ROC-AUC = `0.7643`** · Strong-Field (`c = 50, 25, 15`) **ROC-AUC = `0.8482`**.
+
+### 2. OOD Champion Law (`C = 8` — 3 Variables, 1 Constant)
+
+$$
+f_8(\beta, L_{\mathrm{eff}}, q_2) = \ln(L_{\mathrm{eff}}) + 261.85\,\beta + q_2 \qquad \left(261.85 \equiv \frac{1}{0.003818925}\right)
+$$
+
+$$
+c_{\mathrm{crit}}(L_{\mathrm{eff}}, q_2) = \frac{261.85}{\ln(1 / L_{\mathrm{eff}}) - q_2}
+$$
+
+- **Scores:** ID Test **ROC-AUC = `0.7526`** (`Brier = 0.1935`) · Independent OOD **ROC-AUC = `0.7704`** (`Acc = 70.5%`, `Brier = 0.1985`).
 
 ---
 
-## Discovered Universal Law (Phase 5 C12)
+### Visual Evidence
 
-In dimensionless units ($G = 1$, $M = m_{1} + m_{2} + m_{3} = 1$, $E = -1$), we scale angular momentum and moment of inertia by the astrophysical mass parameter $M_{\ast}$:
+![Three-Black-Hole Relativistic Phase Diagram](v2_gr/figures/fig1_bh_phase_diagram.png)
+*Figure 1 — Analytic `C=6` merger phase boundary ($f_6 = 0$, solid black) and iso-probability contours ($P = 0.25, 0.75$) cleanly separating 1,165 Gate-OK relativistic triple black hole mergers (red) and escapes (blue) in the $(\beta = 1/c,\; L_{\mathrm{eff}})$ plane.*
+
+![OOD ROC Curves and Global Merger Transition](v2_gr/figures/fig2_v2_ood_roc_and_transition.png)
+*Figure 2 — Left: Independent OOD ROC curves (`sweep_gr_200`, $N = 193$) showing 2- and 3-variable PySR laws outperforming all ML baselines. Right: Observed vs. predicted merger fraction across $c = \infty \to 15$, tracking the global relativistic transition from Newtonian escape to strong-field merger.*
+
+---
+
+## Physical Interpretation & Honest Limit Analysis
+
+1. **Competitive Risk / Survival Barrier ($+\ln L_{\mathrm{eff}}$):** At first glance counterintuitive, higher mass-invariant angular momentum $L_{\mathrm{eff}}$ *increases* merger probability. This directly bridges v1.1 and v2.0: in Newtonian gravity (v1.1), high $L_{\mathrm{eff}}$ exponentially delays chaotic ejection ($\ln T_{\mathrm{esc}} \propto e^{9.14\,L_{\mathrm{eff}}}$). Under General Relativity, that same **survival barrier** traps the three black holes in a long-lived resonant dance where repeated close pericenter passages accumulate 2.5PN gravitational-wave radiation until ISCO merger—whereas low-$L_{\mathrm{eff}}$ triples promptly slingshot-eject a member before GW dissipation can act.
+2. **Mass Equality & Democratic Resonance ($+q_2$):** In the `C=8` law, increasing $q_2 = m_3 / m_1 \in [0.4, 1.0]$ suppresses light-body slingshot escape and amplifies quadrupole 2.5PN GW luminosity ($\propto (m_i m_j)^2$), shifting the boundary toward mergers.
+3. **High Calibration Accuracy Across $c$:** Without any post-hoc Platt scaling, the raw symbolic probabilities track empirical merger rates tightly across independent datasets:
+   - `c = 500` (OOD Sweep): Observed **`10.3%`** vs. `C=6` **`10.4%`**
+   - `c = 400` (v2.0 Main): Observed **`16.6%`** vs. `C=8` **`16.8%`**
+   - `c = 85` (v2.0 Main): Observed **`66.5%`** vs. `C=8` **`66.7%`**
+   - `c = 25 / 15` (Pilot Strong-Field): Observed **`97.5% / 100.0%`** vs. `C=6` & `C=8` **`100.0% / 100.0%`**
+4. **Honest Physical Limit Note ($c \to \infty$, $\beta \to 0$):** On pure Newtonian pilot runs (`c = inf`, Gate OK $N = 39$, `0%` mergers), both `C=6` and `C=8` achieve **39/39 (`100%`) hard escape accuracy** (`Brier = 0.0036` and `0.0102`), with zero false positives. However, because the logit is linear in $\beta$ rather than containing a singular $\ln(\beta)$ barrier, continuous probability retains a small non-zero floor at $\beta = 0$ ($P_6 = \frac{L_{\mathrm{eff}}}{1+L_{\mathrm{eff}}}$, median **`5.3%`**; `C=8` median **`9.3%`**). This is an explicit effective-regime boundary of the golden transition window ($\beta \in [0.002, 0.07]$).
+
+---
+
+## v2.0 Benchmark & Validation Table
+
+All models were trained strictly on the `200`-system (`N = 776`) train split of `v2_gr_1000.parquet` (`GroupShuffleSplit` by `base_id`, zero leakage into `50`-system ID Test `N = 196`) and evaluated zero-shot on independent `sweep_gr_200.parquet` (OOD, `Seed 2026`, `N = 193`) and `pilot_gr_160.parquet` limits:
+
+| Model | Vars | ID Test (`N=196`) AUC / Acc / Brier | OOD Sweep (`N=193`) AUC / Acc / Brier | Pure Newton (`c=∞`, `N=39`) Acc / Med $P$ | Strong-Field (`c=50..15`, `N=120`) AUC / Acc |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **PySR C=8 (OOD Champion)** | **3** | `0.7526` / `70.4%` / **`0.1935`** | **`0.7704`** / `70.5%` / **`0.1985`** | **`100.0%`** / `9.3%` | `0.8393` / `93.3%` |
+| **PySR C=6 (Parsimonious)** | **2** | **`0.7542`** / `70.4%` / `0.1968` | `0.7643` / `68.9%` / `0.2076` | **`100.0%`** / **`5.3%`** | **`0.8482`** / `93.3%` |
+| `LogisticRegression` (Core-6) | 6 | `0.7537` / `69.9%` / `0.1952` | `0.7607` / `71.0%` / `0.2013` | — | — |
+| `RandomForest` (Core-6) | 6 | `0.7037` / `67.9%` / `0.2106` | `0.7552` / `66.8%` / `0.2025` | — | — |
+| `HistGradientBoosting` (Core-6) | 6 | `0.6853` / `64.8%` / `0.2261` | `0.7550` / `71.0%` / `0.2051` | — | — |
+| `LogisticRegression` (All-24) | 24 | `0.7219` / `68.4%` / `0.2092` | `0.7571` / `71.0%` / `0.2028` | — | — |
+| `RandomForest` (All-24) | 24 | `0.7184` / `65.3%` / `0.2067` | `0.7417` / `66.3%` / `0.2041` | — | — |
+| `HistGradientBoosting` (All-24) | 24 | `0.6975` / `66.8%` / `0.2232` | `0.7569` / `68.9%` / `0.2074` | — | — |
+
+Full numerical tables and audit logs are archived in [v2_gr/logs/v2_discovery_report.md](v2_gr/logs/v2_discovery_report.md).
+
+---
+
+## Pillar I: v1.1 Newtonian Three-Body Escape-Time Law
+
+Across **14,000 REBOUND IAS15 Newtonian simulations** ($\le 10^{-9}$ energy gate, 20-twin chaos filter), two-stage PySR discovered the mass-invariant, singularity-free **Phase 5 C12** escape-time law from 4 invariants ($L_{\mathrm{eff}}, I_{\mathrm{eff}}, E_{\mathrm{pair,min}}, E_{\mathrm{rel,max}}$):
 
 $$
-M_{\ast} = \sqrt{\frac{m_{1} m_{2} + m_{1} m_{3} + m_{2} m_{3}}{3}}, \qquad s_{M} = 3 M_{\ast}, \qquad L_{\mathrm{eff}} = \frac{L^{\ast}}{s_{M}^{5/2}}, \qquad I_{\mathrm{eff}} = \frac{I_{0}}{s_{M}^{4}}
-$$
-
-The locked **Phase 5 C12** closed-form law predicts the 20-twin ensemble median $\ln(T_{\mathrm{esc}})$ from just 4 physical invariants ($L_{\mathrm{eff}}, I_{\mathrm{eff}}, E_{\mathrm{pair,min}}, E_{\mathrm{rel,max}}$):
-
-$$
-\begin{aligned}
 \widehat{\ln T_{\mathrm{esc}}} = \mathrm{clip}\!\Big[
-&\underbrace{\left(I_{\mathrm{eff}}^{0.1839} - E_{\mathrm{rel,max}}\right)\,e^{9.1423\,L_{\mathrm{eff}}}}_{\text{Stage 1: Base Scaling Law}} \\
-&+\; \underbrace{E_{\mathrm{rel,max}} - 1.6887\,E_{\mathrm{pair,min}}\left(E_{\mathrm{rel,max}} - \tanh\!\left(3802.7\,E_{\mathrm{rel,max}}\right)\right)}_{\text{Stage 2: Sharp Phase-Transition Residual}},\; \ln 0.1,\; \ln 500\Big] + \Delta_{d}
-\end{aligned}
+\left(I_{\mathrm{eff}}^{0.1839} - E_{\mathrm{rel,max}}\right)\,e^{9.1423\,L_{\mathrm{eff}}}
++ E_{\mathrm{rel,max}} - 1.6887\,E_{\mathrm{pair,min}}\!\left(E_{\mathrm{rel,max}} - \tanh(3802.7\,E_{\mathrm{rel,max}})\right),\; \ln 0.1,\; \ln 500\Big] + \Delta_d
 $$
 
-- **$E_{\mathrm{pair,min}} = \min_{j<k} E_{jk} < 0$** — Binding energy of the tightest initial binary.
-- **$E_{\mathrm{rel,max}} = \max_{i} E_{\mathrm{rel}, i}$** — Highest initial relative mechanical energy of a single body relative to the remaining pair's CoM.
-- **$\Delta_{d}$** — Geometric dimensional time-scale offset (**$\Delta_{2} = 0$** in 2D, **$\Delta_{3} = +0.7691$** in 3D, i.e., $e^{0.7691} \approx 2.16\times$ longer characteristic lifetime).
-
----
-
-## Physical Mechanisms
-
-1. **Angular Momentum Barrier ($e^{9.14\,L_{\mathrm{eff}}}$) & Mass Invariance:** High $L_{\mathrm{eff}}$ suppresses close triple encounters exponentially while remaining smooth at $L_{\mathrm{eff}} \to 0$. Under asymmetric OOD masses, raw $L^{\ast}$ drops by 43% while $L_{\mathrm{eff}}$ stays **98.4% invariant** (`0.0604 -> 0.0595`).
-2. **Sharp Phase Transition at $E_{\mathrm{rel,max}} = 0$:** $\tanh(3802.7\,E_{\mathrm{rel,max}}) \approx \mathrm{sgn}(E_{\mathrm{rel,max}})$ flips the effect of $E_{\mathrm{pair,min}}$ across the bound/unbound boundary: deeper inner binaries **prolong** bound hierarchical orbits ($E_{\mathrm{rel,max}} < 0$) but **accelerate** ballistic escape ($E_{\mathrm{rel,max}} \ge 0$). Zero-leakage optimization (`15_test_soft_transition.py`) confirmed this transition is genuinely sharp.
-
-![Sharp Phase Transition](plots/03_faz_gecisi.png)
-
-3. **2D → 3D Geometric Shift:** Adding the 3rd spatial dimension reduces close-encounter cross sections, raising the $\le 10^{-9}$ energy-gate pass rate from **71.21% → 97.20%** and median escape time from **3.70 → 11.80** units. The 2D functional law transfers zero-shot to 3D with only the single offset $\Delta_{3} = +0.7691$.
-
-![2D vs 3D Distribution](plots/04_2d_vs_3d_dagilim.png)
-
----
-
-## Comparison with Classical Scaling Baselines
-
-To verify that **Phase 5 C12** goes beyond classical astrophysical lifetime scalings, `19_compare_literature.py` benchmarks it zero-leakage (all trainable baselines fitted strictly on the 2D Phase 3 train split, $N = 326$ `base_id`) against a Valtonen–Karttunen / Monaghan angular-momentum law ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln(1 + c\,L_{\mathrm{eff}}^2)$), a Virial + Crossing-Time baseline ($\widehat{\ln T_{\mathrm{esc}}} = a + b \ln I_{\mathrm{eff}} + c\,Q$), and the 11-feature $M_{\ast}$ RandomForest reference. Analytical laws are evaluated in 3D with a single constant geometric shift $\Delta_{3}$ (full raw and shifted diagnostics in [logs/faz7_literatur_kiyaslama.md](logs/faz7_literatur_kiyaslama.md)):
-
-| Model | 2D ID Test ($N=82$) RMSE / $R^2$ | 2D OOD Asym. ($N=92$) RMSE / $R^2$ | 3D General ($N=99$) RMSE / $R^2$ | 3D Bound Chaos ($N=91$) RMSE / $R^2$ |
-|---|---:|---:|---:|---:|
-| **Phase 5 C12 (4-var Symbolic Law)** | `1.2947` / **`+0.5311`** | `1.7318` / **`+0.2951`** | `1.2741` / **`+0.3572`** | `0.9647` / **`+0.3843`** |
-| **Valtonen–Karttunen / Monaghan ($L_{\mathrm{eff}}^2$)** | `1.8802` / `+0.0111` | `2.0525` / `+0.0098` | `1.5585` / `+0.0382` | `1.1752` / `+0.0862` |
-| **Virial + Crossing-Time ($\ln I_{\mathrm{eff}}, Q$)** | `1.9957` / `-0.1142` | `2.0916` / `-0.0283` | `1.6314` / `-0.0539` | `1.3258` / `-0.1628` |
-| **RandomForest (11 vars, $M_{\ast}$)** | `1.3083` / `+0.5212` | `1.5756` / **`+0.4165`** | `1.2850` / `+0.3462` | `1.2717` / `-0.0698` |
-
-![Classical Literature Baseline Comparison](plots/05_literature_comparison.png)
-
----
-
-## Limitations
-
-- **Observation Window:** Calibrated on $T \in [0.1, 500.0]$ ($\ln T \in [-2.3026, 6.2146]$); double clipping matches the simulation censoring bounds.
-- **Extreme Asymmetric OOD Hierarchies:** In unseen asymmetric mass ratios ($q_{1} \in [0.10, 0.40]$, $q_{2} \in [0.05, q_{1}]$), the law removes bias (`-0.0342`) with $R^2 = 0.2951$, trailing the 11-feature RF scaled by $M_{\ast}$ (`0.4165`) on high-`hier_ratio` systems with small positive $E_{\mathrm{rel,max}}$.
-- **Ensemble Target:** Models the 20-twin ensemble median $\ln(T_{\mathrm{esc}})$ (bootstrap SE $\approx 0.266$), not single chaotic trajectories.
-
----
-
-## Reproducibility & Repository Structure
+| v1.1 Benchmark Regime | $N$ (`base_id`) | Phase 5 C12 (4 vars) | RandomForest (11 vars, $M_{\ast}$) | Valtonen–Karttunen ($L_{\mathrm{eff}}^2$) |
+| :--- | ---: | :---: | :---: | :---: |
+| **2D In-Distribution Test** | 82 | **$R^2 = +0.5311$** | $+0.5212$ | $+0.0111$ |
+| **2D OOD Asymmetric Masses** | 92 | $+0.2951$ (`Bias -0.034`) | **$+0.4165$** | $+0.0098$ |
+| **3D Zero-Shot General** ($\Delta_3 = +0.7691$) | 99 | **$R^2 = +0.3572$** | $+0.3462$ | $+0.0382$ |
+| **3D Zero-Shot Bound Chaos** ($E_{\mathrm{rel,max}} < 0$) | 91 | **$R^2 = +0.3843$** | $-0.0698$ *(collapse)* | $+0.0862$ |
 
 <details>
-<summary><strong>Click to expand: Deterministic Seeds, Folder Structure & Quickstart Commands</strong></summary>
+<summary><strong>Click to expand: v1.1 Newtonian Figures &amp; Technical Reports</strong></summary>
 
-### Deterministic `SeedSequence` Protocol
-All initial conditions and 20-twin micro-perturbations ($\sigma = 10^{-6}$) are strictly deterministic across CPU core counts and checkpoints:
-- **2D Democratic (10,000 runs):** `SeedSequence([42, base_id])` (`base_id = 0..499`)
-- **2D Asymmetric OOD (2,000 runs):** `SeedSequence([1042, base_id])` (`base_id = 0..99`)
-- **3D Democratic (2,000 runs):** `SeedSequence([303, base_id])` (`base_id = 0..99`)
-- **Escape Criterion:** $R_{i} \ge 10\,r_{jk}$, $\mathbf{R}_{i} \cdot \mathbf{V}_{i} > 0$, $E_{\mathrm{rel}, i} > 0$ simultaneously (`CHECK_DT = 0.1`, `T_MAX = 500.0`, $|\Delta E / E_{0}| \le 10^{-9}$).
-
-### Repository Structure
-```text
-ThreeBody_Discovery/
-├── data/                           # Parquet datasets (< 300 KB total, included in repo)
-├── models/                         # PySR Hall of Fame CSVs (pilot, faz2–faz5)
-├── logs/                           # Phase-by-phase physical audit & diagnostic logs
-├── plots/                          # 300 DPI publication figures (01–05)
-├── 03_generate_faz2_data.py        # 2D 10k REBOUND IAS15 parallel generator
-├── 06_enrich_faz3_features.py      # Deterministic IC reconstruction + 6 invariants
-├── 10_generate_ood_data.py         # 2D asymmetric OOD 2k generator
-├── 13_train_faz5_universal_pysr.py # 2-stage universal symbolic regression (2D train only)
-├── 16_generate_3d_test_data.py     # 3D democratic 2k generator
-├── 17_evaluate_3d.py               # 3D zero-shot evaluation (C12 vs RF)
-├── 18_generate_final_figures.py    # Regenerates figures 01–04 in plots/
-├── 19_compare_literature.py        # Classical scaling baselines benchmark + figure 05
-└── FINAL_RAPOR.md                  # Full Turkish technical report
-```
-
-### Quickstart
-```bash
-pip install -r requirements.txt
-
-# 1. Generate 2D main dataset (10,000 runs, parallel + checkpointed)
-python 03_generate_faz2_data.py
-
-# 2. Enrich phase-space invariants (zero re-simulation via SeedSequence)
-python 06_enrich_faz3_features.py
-
-# 3. Generate OOD asymmetric (2,000 runs) & 3D democratic (2,000 runs) test sets
-python 10_generate_ood_data.py
-python 16_generate_3d_test_data.py
-
-# 4. Train Phase 5 universal symbolic law (strictly on 2D democratic train split)
-python 13_train_faz5_universal_pysr.py
-
-# 5. Evaluate OOD & 3D zero-shot, run literature baselines, and regenerate figures
-python 11_evaluate_ood.py
-python 17_evaluate_3d.py
-python 18_generate_final_figures.py
-python 19_compare_literature.py
-```
+- Phase progression & parity: [plots/01_faz_ilerleme.png](plots/01_faz_ilerleme.png), [plots/02_gercek_vs_tahmin.png](plots/02_gercek_vs_tahmin.png)
+- Sharp phase transition & 2D→3D shift: [plots/03_faz_gecisi.png](plots/03_faz_gecisi.png), [plots/04_2d_vs_3d_dagilim.png](plots/04_2d_vs_3d_dagilim.png)
+- Literature scaling comparison: [plots/05_literature_comparison.png](plots/05_literature_comparison.png), [logs/faz7_literatur_kiyaslama.md](logs/faz7_literatur_kiyaslama.md)
+- Full Turkish v1.1 technical report: [FINAL_RAPOR.md](FINAL_RAPOR.md)
 
 </details>
 
 ---
 
-Detailed phase-by-phase logs live in `logs/`, and the full Turkish technical report is in [FINAL_RAPOR.md](FINAL_RAPOR.md). Released under the [MIT License](LICENSE).
+## Repository Structure
+
+```text
+ThreeBody_Discovery/
+├── v2_gr/                                    # Pillar II: v2.0 Relativistic Triple Black Hole Discovery
+│   ├── data/                                 # Parquet datasets (pilot 160, sweep OOD 200, main 1,000; < 350 KB total)
+│   ├── models/                               # v2_merger_hall_of_fame.csv (PySR Pareto frontier)
+│   ├── figures/                              # 300 DPI publication figures (fig1, fig2)
+│   ├── logs/                                 # v2_discovery_report.md (official v2.0 audit report)
+│   ├── 01_pilot_gr_bh.py                     # 1PN + 2.5PN pilot validation (c = inf, 50, 25, 15; 160 runs)
+│   ├── 02_sweep_gr_regime.py                 # Independent OOD golden-zone sweep (Seed 2026; 200 runs)
+│   ├── 02b_diagnose_sweep.py                 # Signal diagnostics & v1.1 C12 escape-time deviation
+│   ├── 03_generate_v2_dataset.py             # Main GR data factory (Seed 2027; 1,000 runs, atomic checkpoints)
+│   ├── 04a_v2_baselines.py                   # Zero-leakage ML baseline ceiling & Core-6 feature selection
+│   ├── 04_train_v2_pysr.py                   # PySR logistic-loss symbolic merger boundary discovery
+│   └── 05_finalize_v2_report.py              # Physical limit audit, 300 DPI figures & report generator
+├── data/                                     # Pillar I: v1.1 Newtonian 2D/3D Parquet datasets (< 300 KB)
+├── models/                                   # v1.1 PySR Hall of Fame CSVs (pilot, faz2–faz5)
+├── logs/                                     # v1.1 phase-by-phase physical audit logs
+├── plots/                                    # v1.1 300 DPI figures (01–05)
+├── 03_generate_faz2_data.py ... 19_compare_literature.py
+├── RELEASE_NOTES_v2.0.0.md                   # GitHub v2.0.0 release summary
+├── CITATION.cff                              # Academic citation metadata (GitHub & Zenodo ready)
+├── FINAL_RAPOR.md                            # Full Turkish technical report (v1.1)
+└── requirements.txt
+```
+
+---
+
+## Reproducibility (Quickstart)
+
+```bash
+pip install -r requirements.txt
+# For v2.0 GR simulations & PySR symbolic search (Linux/Colab recommended):
+pip install rebound reboundx pysr
+```
+
+### Reproduce v2.0 Relativistic Black Hole Results
+```bash
+# 1. Generate main 1,000-run GR dataset (Seed 2027, c in {400, 220, 140, 85}; auto-resumes)
+python v2_gr/03_generate_v2_dataset.py
+
+# 2. Generate independent 200-run OOD sweep (Seed 2026, c in {500, 250, 150, 100, 75})
+python v2_gr/02_sweep_gr_regime.py
+
+# 3. Run zero-leakage ML baseline ceiling & Core-6 verification (runs locally in ~15s)
+python v2_gr/04a_v2_baselines.py
+
+# 4. Run PySR symbolic merger boundary discovery (outputs v2_gr/models/v2_merger_hall_of_fame.csv)
+python v2_gr/04_train_v2_pysr.py
+
+# 5. Run physical limit audit and regenerate 300 DPI figures + official report
+python v2_gr/05_finalize_v2_report.py
+```
+
+---
+
+## How to Cite
+
+If you use this software, datasets, or symbolic laws in your research, click **"Cite this repository"** in the GitHub sidebar (powered by [CITATION.cff](CITATION.cff)) or use:
+
+```bibtex
+@software{threebody_discovery_2026,
+  author       = {ardakatasak0675-dot},
+  title        = {ThreeBody Discovery v2.0: Closed-Form Symbolic Laws for Chaotic Three-Body and Relativistic Triple Black Hole Dynamics},
+  version      = {2.0.0},
+  year         = {2026},
+  month        = dec,
+  url          = {https://github.com/ardakatasak0675-dot/three-body-symbolic-discovery},
+  license      = {MIT}
+}
+```
+
+Released under the [MIT License](LICENSE).

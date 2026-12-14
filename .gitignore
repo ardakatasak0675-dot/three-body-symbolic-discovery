@@ -13,13 +13,17 @@ env/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# Atomic checkpoint temp files (data/*.parquet files are < 300 KB total and kept in repo)
+# Atomic checkpoint temp files (all *.parquet datasets are < 1 MB total and kept in repo)
 *.parquet.tmp
+*.tmp
 
-# PySR temporary run logs & backup files
+# PySR / Julia temporary run logs, pickles & backup files (root and v2_gr/)
 *.bkup
 hall_of_fame*.csv.bkup
 models/pysr_runs*/
+**/pysr_runs*/
+checkpoint.pkl
+*.pkl
 
 # OS / Editor clutter
 .DS_Store
@@ -30,4 +34,3 @@ desktop.ini
 
 # Local social media drafts (keep locally, exclude from public repo)
 PUBLISH_POSTS.md
-
