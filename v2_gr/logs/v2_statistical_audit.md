@@ -1,67 +1,64 @@
-# ThreeBody_Discovery v2.0 — İstatistiksel Denetim ve Adil Baseline Raporu
+# ThreeBody_Discovery v2.0 — Genişletilmiş İstatistiksel Denetim Raporu
 
-**Bootstrap:** $B = 5000$, `seed = 42` (`base_id` küme bootstrap + standart satır bootstrap)  
-**Ayrım:** `v2_gr_1000.parquet` üzerinde `GroupShuffleSplit(test_size=0.20, random_state=42)` (`200` eğitim / `50` ID test `base_id`), `energy_monotone_ok == True`, `outcome ∈ {merger, escape}` (`N_train=776`, `N_id=196`, `N_sweep=193`).
+**Bootstrap:** $B = 5000$, `seed = 42` (`base_id` küme bootstrap)  
+**Ayrım:** `v2_gr_1000.parquet` üzerinde `GroupShuffleSplit(test_size=0.20, random_state=42)` (`200` eğitim / `50` ID test `base_id`), `N_train=776`, `N_id=196`, `N_sweep=193`.
 
-## 1. Adil Baseline Kontrolü
+## 1. Tam Model Kıyaslama Tablosu (Train AUC + 6 ve 24 Özellikli Tabanlar + %95 Cluster Bootstrap CI)
 
-- `v2_gr/04a_v2_baselines.py` içindeki `LogisticRegression`, **ham (log-dönüşümsüz)** standartlaştırılmış özelliklerle (`beta, L_eff, I_eff, Q, q2, v_max_over_c`) eğitilmiştir.
-- Adil kıyas için yalnızca `N=776` eğitim seti üzerinde iki yeni baseline eklendi:
-  1. **Log-Feature Core-6 LogReg:** `[beta, ln(L_eff), ln(I_eff), ln(Q_vir), q2, ln(v_max_over_c)]`
-  2. **2-Feature Log-LogReg:** `[ln(L_eff), beta]` → Ölçeksiz logit: `0.9156 * ln(L_eff) + 264.11 * beta + (+0.2837)` (kıyasla PySR C=6: `1.0000 * ln(L_eff) + 325.67 * beta`, yalnızca 1 sabit).
+| Model | Train AUC | ID Test AUC [95% CI] | ID Acc / Brier | Held-Out Sweep AUC [95% CI] | Sweep Acc / Brier |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| PySR C=6 | `0.7601` | `0.7542 [0.6843, 0.8219]` | `70.4%` / `0.1968` | `0.7643 [0.7060, 0.8227]` | `68.9%` / `0.2076` |
+| PySR C=8 | `0.7625` | `0.7526 [0.6845, 0.8194]` | `70.4%` / `0.1935` | `0.7704 [0.7107, 0.8289]` | `70.5%` / `0.1985` |
+| 2-Feature Log-LogReg | `0.7605` | `0.7530 [0.6821, 0.8210]` | `70.9%` / `0.1945` | `0.7639 [0.7050, 0.8225]` | `68.9%` / `0.2026` |
+| Core-6 LogReg (raw) | `0.7696` | `0.7537 [0.6899, 0.8167]` | `69.9%` / `0.1952` | `0.7607 [0.7016, 0.8200]` | `71.0%` / `0.2013` |
+| Log-Feature Core-6 LogReg | `0.7699` | `0.7482 [0.6805, 0.8165]` | `70.4%` / `0.1962` | `0.7783 [0.7200, 0.8336]` | `70.5%` / `0.1952` |
+| Core-6 RF | `0.9394` | `0.7037 [0.6322, 0.7709]` | `67.9%` / `0.2106` | `0.7552 [0.6850, 0.8196]` | `66.8%` / `0.2025` |
+| Core-6 HGB | `0.9473` | `0.6853 [0.6135, 0.7571]` | `64.8%` / `0.2261` | `0.7550 [0.6867, 0.8190]` | `71.0%` / `0.2051` |
+| 24-Feature Raw LogReg | `0.7840` | `0.7219 [0.6576, 0.7868]` | `68.4%` / `0.2092` | `0.7571 [0.6949, 0.8198]` | `71.0%` / `0.2028` |
+| 24-Feature Log LogReg | `0.7826` | `0.7148 [0.6454, 0.7838]` | `66.8%` / `0.2099` | `0.7692 [0.7048, 0.8307]` | `71.0%` / `0.1987` |
+| 24-Feature RF | `0.9653` | `0.7184 [0.6519, 0.7826]` | `65.3%` / `0.2067` | `0.7417 [0.6720, 0.8084]` | `66.3%` / `0.2041` |
+| 24-Feature HGB | `0.9818` | `0.6975 [0.6327, 0.7629]` | `66.8%` / `0.2232` | `0.7569 [0.6895, 0.8211]` | `68.9%` / `0.2074` |
 
-## 2. Model Performansları ve %95 Güven Aralıkları (Cluster & Standard Bootstrap)
+## 2. Eşleştirilmiş ΔAUC Anlamlılık Testleri (Cluster Bootstrap, B=5000)
 
-### A. ID Test (`N = 196`, `50 base_id`) — Cluster Bootstrap (`base_id`)
+| Kıyaslama (A − B) | ID Test ΔAUC [95% CI] ($p$) | Held-Out Sweep ΔAUC [95% CI] ($p$) |
+| :--- | :---: | :---: |
+| PySR C=6 − Core-6 LogReg (raw) | `+0.0004 [-0.0354, +0.0338]` ($p=0.954$) | `+0.0036 [-0.0226, +0.0283]` ($p=0.776$) |
+| PySR C=6 − Log-Feature Core-6 LogReg | `+0.0059 [-0.0221, +0.0340]` ($p=0.708$) | `-0.0141 [-0.0412, +0.0137]` ($p=0.328$) |
+| PySR C=6 − 2-Feature Log-LogReg | `+0.0012 [-0.0031, +0.0057]` ($p=0.609$) | `+0.0003 [-0.0040, +0.0047]` ($p=0.893$) |
+| PySR C=6 − 24-Feature Log LogReg | `+0.0394 [+0.0024, +0.0767]` ($p=0.036$) | `-0.0049 [-0.0408, +0.0319]` ($p=0.798$) |
+| PySR C=8 − Core-6 LogReg (raw) | `-0.0011 [-0.0351, +0.0320]` ($p=0.982$) | `+0.0097 [-0.0120, +0.0302]` ($p=0.386$) |
+| PySR C=8 − Log-Feature Core-6 LogReg | `+0.0044 [-0.0226, +0.0333]` ($p=0.784$) | `-0.0080 [-0.0306, +0.0150]` ($p=0.508$) |
+| PySR C=8 − 2-Feature Log-LogReg | `-0.0003 [-0.0099, +0.0097]` ($p=0.963$) | `+0.0064 [-0.0040, +0.0172]` ($p=0.234$) |
+| PySR C=8 − 24-Feature Log LogReg | `+0.0378 [+0.0008, +0.0760]` ($p=0.044$) | `+0.0012 [-0.0297, +0.0334]` ($p=0.975$) |
 
-| Model | ROC-AUC [95% CI] | Accuracy [95% CI] | Brier [95% CI] | Std-Boot AUC [95% CI] |
-| :--- | :---: | :---: | :---: | :---: |
-| PySR C=6 | `0.7542 [0.6843, 0.8219]` | `0.7041 [0.6548, 0.7513]` | `0.1968 [0.1680, 0.2281]` | `0.7542 [0.6826, 0.8205]` |
-| PySR C=8 | `0.7526 [0.6845, 0.8194]` | `0.7041 [0.6513, 0.7539]` | `0.1935 [0.1682, 0.2202]` | `0.7526 [0.6809, 0.8187]` |
-| Core-6 LogReg (raw) | `0.7537 [0.6899, 0.8167]` | `0.6990 [0.6465, 0.7474]` | `0.1952 [0.1701, 0.2218]` | `0.7537 [0.6824, 0.8187]` |
-| Log-Feature Core-6 LogReg | `0.7482 [0.6805, 0.8165]` | `0.7041 [0.6482, 0.7576]` | `0.1962 [0.1698, 0.2240]` | `0.7482 [0.6753, 0.8138]` |
-| 2-Feature Log-LogReg | `0.7530 [0.6821, 0.8210]` | `0.7092 [0.6582, 0.7577]` | `0.1945 [0.1687, 0.2224]` | `0.7530 [0.6812, 0.8200]` |
-| Core-6 RF | `0.7037 [0.6322, 0.7709]` | `0.6786 [0.6142, 0.7387]` | `0.2106 [0.1825, 0.2398]` | `0.7037 [0.6266, 0.7750]` |
-| Core-6 HGB | `0.6853 [0.6135, 0.7571]` | `0.6480 [0.5825, 0.7113]` | `0.2261 [0.1929, 0.2618]` | `0.6853 [0.6044, 0.7600]` |
+## 3. Sızıntısız Model Seçimi: Yalnızca Eğitim Seti 5-Fold `GroupKFold` CV ve 1-SE Kuralı
 
-### B. Held-Out c-Sweep (`sweep_gr_200.parquet`, `N = 193`, `40 base_id`) — Cluster Bootstrap (`base_id`)
+| Model | Parametre | CV AUC (Mean ± SE) | 1-SE (AUC) | CV Log-Loss (Mean ± SE) | 1-SE (Log-Loss) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| PySR C=6 (fixed, 2 vars / 1 const) | 1 | `0.7632 ± 0.0108` | YES | `0.5614 ± 0.0122` | YES |
+| 2-Feature Log-LogReg (refit, 3 params) | 3 | `0.7638 ± 0.0111` | YES | `0.5626 ± 0.0105` | YES |
+| PySR C=8 (fixed, 3 vars / 1 const) | 1 | `0.7661 ± 0.0091` | YES | `0.5552 ± 0.0094` | YES |
+| 3-Feature Log-LogReg (refit, 4 params) | 4 | `0.7636 ± 0.0076` | YES | `0.5618 ± 0.0089` | YES |
+| Log-Feature Core-6 LogReg (refit, 7 params) | 7 | `0.7692 ± 0.0098` | YES | `0.5557 ± 0.0050` | YES |
+| Core-6 LogReg raw (refit, 7 params) | 7 | `0.7685 ± 0.0137` | YES | `0.5564 ± 0.0113` | YES |
 
-| Model | ROC-AUC [95% CI] | Accuracy [95% CI] | Brier [95% CI] | Std-Boot AUC [95% CI] |
-| :--- | :---: | :---: | :---: | :---: |
-| PySR C=6 | `0.7643 [0.7060, 0.8227]` | `0.6891 [0.6263, 0.7487]` | `0.2076 [0.1772, 0.2398]` | `0.7643 [0.6941, 0.8275]` |
-| PySR C=8 | `0.7704 [0.7107, 0.8289]` | `0.7047 [0.6406, 0.7632]` | `0.1985 [0.1721, 0.2269]` | `0.7704 [0.7010, 0.8329]` |
-| Core-6 LogReg (raw) | `0.7607 [0.7016, 0.8200]` | `0.7098 [0.6458, 0.7727]` | `0.2013 [0.1752, 0.2289]` | `0.7607 [0.6890, 0.8251]` |
-| Log-Feature Core-6 LogReg | `0.7783 [0.7200, 0.8336]` | `0.7047 [0.6440, 0.7614]` | `0.1952 [0.1695, 0.2231]` | `0.7783 [0.7092, 0.8399]` |
-| 2-Feature Log-LogReg | `0.7639 [0.7050, 0.8225]` | `0.6891 [0.6263, 0.7487]` | `0.2026 [0.1763, 0.2305]` | `0.7639 [0.6935, 0.8277]` |
-| Core-6 RF | `0.7552 [0.6850, 0.8196]` | `0.6684 [0.5979, 0.7333]` | `0.2025 [0.1743, 0.2344]` | `0.7552 [0.6834, 0.8212]` |
-| Core-6 HGB | `0.7550 [0.6867, 0.8190]` | `0.7098 [0.6443, 0.7727]` | `0.2051 [0.1724, 0.2426]` | `0.7550 [0.6829, 0.8222]` |
+**1-SE Parsimony Seçimi:** En düşük CV Log-Loss eşiği `<= 0.5647` ve en yüksek CV AUC eşiği `>= 0.7594` içindeki en sade model **PySR C=6** (2 değişken, 1 sabit) olmaktadır. Bu nedenle `C=6` birincil parsimonious model, `C=8` ise `sweep_gr_200` setinde post-hoc öne çıkan ikincil Pareto adayı olarak konumlandırılmalıdır.
 
-## 3. Eşleştirilmiş ΔAUC Anlamlılık Testi (`B = 5000`)
+## 4. Enerji Kapısı Dışlama Duyarlılık Analizi (Worst-Case Bounds)
 
-| Kıyaslama (A − B) | ID Test ΔAUC [95% CI] (Cluster $p$) | ID Std $p$ | Held-Out Sweep ΔAUC [95% CI] (Cluster $p$) | Sweep Std $p$ |
-| :--- | :---: | :---: | :---: | :---: |
-| PySR C=6 − Core-6 LogReg (raw) | `+0.0004 [-0.0354, +0.0338]` ($p=0.953$) | `0.978` | `+0.0036 [-0.0226, +0.0283]` ($p=0.774$) | `0.763` |
-| PySR C=6 − Log-Feature Core-6 LogReg | `+0.0059 [-0.0221, +0.0340]` ($p=0.708$) | `0.618` | `-0.0141 [-0.0412, +0.0137]` ($p=0.326$) | `0.225` |
-| PySR C=6 − 2-Feature Log-LogReg | `+0.0012 [-0.0031, +0.0057]` ($p=0.602$) | `0.698` | `+0.0003 [-0.0040, +0.0047]` ($p=0.883$) | `0.881` |
-| PySR C=8 − Core-6 LogReg (raw) | `-0.0011 [-0.0351, +0.0320]` ($p=0.981$) | `0.966` | `+0.0097 [-0.0120, +0.0302]` ($p=0.384$) | `0.300` |
-| PySR C=8 − Log-Feature Core-6 LogReg | `+0.0044 [-0.0226, +0.0333]` ($p=0.782$) | `0.730` | `-0.0080 [-0.0306, +0.0150]` ($p=0.507$) | `0.384` |
-| PySR C=8 − 2-Feature Log-LogReg | `-0.0003 [-0.0099, +0.0097]` ($p=0.959$) | `0.973` | `+0.0064 [-0.0040, +0.0172]` ($p=0.232$) | `0.234` |
+| Senaryo | ID AUC (C=6 / C=8 / LR6) | Sweep AUC (C=6 / C=8 / LR6) | 2-Feature Log-LogReg Katsayıları |
+| :--- | :---: | :---: | :--- |
+| Gate-OK Baseline | `0.7542` / `0.7526` / `0.7537` | `0.7643` / `0.7704` / `0.7607` | `0.9156 * ln(L_eff) + 264.11 * beta + (+0.2837)` |
+| All Gate-FAIL = Merger (y=1) | `0.7550` / `0.7544` / `0.7549` | `0.7712` / `0.7764` / `0.7636` | `0.9712 * ln(L_eff) + 267.57 * beta + (+0.4457)` |
+| All Gate-FAIL = Escape (y=0) | `0.7513` / `0.7496` / `0.7532` | `0.7423` / `0.7512` / `0.7484` | `0.8128 * ln(L_eff) + 250.05 * beta + (+0.0460)` |
 
-**İstatistiksel Sonuç:** PySR C=6 ve C=8 ile `Core-6 LogReg (raw)`, `Log-Feature Core-6 LogReg` ve `2-Feature Log-LogReg` arasındaki tüm eşleştirilmiş $\Delta\text{AUC}$ güven aralıkları `0`'ı kapsamaktadır ($p > 0.05$). Dolayısıyla PySR yasalarının doğrusal/log-doğrusal ML modellerine karşı "istatistiksel olarak anlamlı üstünlüğü" iddia edilemez; doğru bilimsel ifade, **istatistiksel olarak eşdeğer performansı 2–3 değişken ve tek sabit ile sağladıkları**dır.
+## 5. Strong-Field Brier Skill Score (`pilot_gr_160.parquet`, `c = 50, 25, 15`)
 
-## 4. Enerji Kapısı Eleme Analizi (`energy_monotone_ok == False`)
+- Birleşik (`N=120`, gözlenen merger `p_clim = 0.9333`): `Brier_clim = 0.0622`, **C=6:** `Brier = 0.0634` (**`BSS = -0.0189`**), **C=8:** `Brier = 0.0610` (**`BSS = +0.0194`**).
 
-### v2_gr_1000.parquet (FAIL: 13/1000 = 1.30%)
-- **Outcome dağılımı (FAIL):** `{'merger': 7, 'escape': 5, 'timeout': 1}` (Gate OK: `{'escape': 613, 'merger': 359, 'timeout': 15}`)
-- **$c$ bazlı FAIL sayıları:** `c=400: 0/250 (0.0%)`, `c=220: 3/250 (1.2%)`, `c=140: 4/250 (1.6%)`, `c=85: 6/250 (2.4%)`
-- **Fiziksel parametreler (FAIL vs OK medyan, Mann-Whitney U):** $L_{\text{eff}}$: `0.0958` vs `0.0605` ($p=0.000$); $r_{\min,\text{init}}$: `0.1663` vs `0.1912` ($p=0.066$); $\beta=1/c$: Mann-Whitney $p=0.018$.
-
-### sweep_gr_200.parquet (FAIL: 5/200 = 2.50%)
-- **Outcome dağılımı (FAIL):** `{'merger': 3, 'escape': 2}` (Gate OK: `{'escape': 108, 'merger': 85, 'timeout': 2}`)
-- **$c$ bazlı FAIL sayıları:** `c=500: 0/40 (0.0%)`, `c=250: 0/40 (0.0%)`, `c=150: 0/40 (0.0%)`, `c=100: 2/40 (5.0%)`, `c=75: 3/40 (7.5%)`
-- **Fiziksel parametreler (FAIL vs OK medyan, Mann-Whitney U):** $L_{\text{eff}}$: `0.0495` vs `0.0557` ($p=0.863$); $r_{\min,\text{init}}$: `0.1675` vs `0.2038` ($p=0.007$); $\beta=1/c$: Mann-Whitney $p=0.011$.
-
-## 5. Model Seçim Sızıntısı Kontrolü
-
-- **PySR Eğitimi:** `04_train_v2_pysr.py` içinde PySR evrimsel araması ve `v2_merger_hall_of_fame.csv` Pareto sınırının tamamı **yalnızca `N=776` eğitim seti** lojistik kaybıyla üretilmiştir (`ID Test` ve `sweep_gr_200.parquet` eğitime hiç girmemiştir).
-- **Post-Hoc Aday Seçimi Şerhi:** Buna karşın 13 Pareto adayı arasından `C=6`'nın "en iyi ID AUC" ve `C=8`'in "en iyi sweep AUC" olarak öne çıkarılması, test seti metriklerine bakılarak yapılan post-hoc aday seçimi (multiplicity) riski taşır. Şeffaflık adına tüm 13 Pareto adayı `v2_gr/models/v2_merger_hall_of_fame.csv` içinde eksiksiz saklanmakta ve `C=6` / `C=8` ayrı ayrı kendi tam metrikleriyle raporlanmaktadır.
+| $c$ | $N$ | Gerçek % Merger | C=6 Ort. Tahmin | C=8 Ort. Tahmin | `Brier_clim` | C=6 Brier (BSS) | C=8 Brier (BSS) |
+| ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
+| 50 | 40 | `82.5%` | `97.2%` (`+14.7pp`) | `94.5%` (`+12.0pp`) | `0.1444` | `0.1652` (`-0.144`) | `0.1581` (`-0.095`) |
+| 25 | 40 | `97.5%` | `100.0%` (`+2.5pp`) | `100.0%` (`+2.5pp`) | `0.0244` | `0.0250` (`-0.025`) | `0.0250` (`-0.024`) |
+| 15 | 40 | `100.0%` | `100.0%` (`-0.0pp`) | `100.0%` (`-0.0pp`) | `0.0000` | `0.0000` (`+nan`) | `0.0000` (`+nan`) |

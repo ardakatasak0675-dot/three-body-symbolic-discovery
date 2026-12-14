@@ -1,14 +1,19 @@
-# Core N-body simulation & symbolic regression
+# Core N-body simulation & symbolic regression (Linux/Colab environment)
 rebound>=4.0.0
+reboundx>=4.0.0
 pysr>=0.19.0
 
 # Scientific computing & data handling
+# Tested locally on Python 3.12.10 with:
+# numpy==2.5.4, pandas==3.1.1, pyarrow==26.0.1, scipy==1.18.1,
+# scikit-learn==1.9.1, matplotlib==3.11.2, tqdm==4.70.1, pytest==9.2.0
 numpy>=1.26.0
 pandas>=2.1.0
 pyarrow>=14.0.0
 scipy>=1.11.0
 scikit-learn>=1.4.0
 
-# Visualization & progress bars
+# Visualization, progress bars & unit tests
 matplotlib>=3.8.0
 tqdm>=4.66.0
+pytest>=8.0.0
